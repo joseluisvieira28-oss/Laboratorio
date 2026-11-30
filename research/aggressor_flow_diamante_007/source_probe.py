@@ -7,6 +7,7 @@ S3 access, credentials, trading, or PnL calculations.
 """
 from __future__ import annotations
 import hashlib, json, re, sys, time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
 from urllib.error import HTTPError, URLError
@@ -81,13 +82,31 @@ def main():
                      ("viewer_size","/size?dataset="+quote(DATASET,safe="/")),
                      ("viewer_parquet","/parquet?dataset="+quote(DATASET,safe="/"))]:
         rec,obj=json_get(viewer_base+path);receipt["steps"][key]=rec
+        if key=="viewer_valid" and isinstance(obj,dict):
+            receipt["viewer_valid_summary"]={"valid":obj.get("valid"),"error":obj.get("error")}
+        if key=="viewer_size" and isinstance(obj,dict):
+            size=obj.get("size",{}).get("dataset",{})
+            receipt["viewer_size_summary"]={"dataset_num_rows":size.get("num_rows"),
+              "dataset_parquet_bytes":size.get("num_bytes_parquet_files"),
+              "dataset_original_bytes":size.get("num_bytes_original_files"),
+              "configs":[{"config":x.get("config"),"rows":x.get("num_rows"),
+                         "parquet_bytes":x.get("num_bytes_parquet_files"),
+                         "original_bytes":x.get("num_bytes_original_files")}
+                        for x in obj.get("size",{}).get("configs",[])]}
         if key=="viewer_parquet" and isinstance(obj,dict):
+            entries=obj.get("parquet_files",[])
+            by_config={}
+            for x in entries:
+                cfg=x.get("config","unknown")
+                agg=by_config.setdefault(cfg,{"files":0,"bytes":0})
+                agg["files"]+=1;agg["bytes"]+=int(x.get("size") or 0)
             receipt["viewer_parquet_summary"]={"partial":obj.get("partial"),
               "pending":len(obj.get("pending",[])),"failed":len(obj.get("failed",[])),
-              "parquet_entries":len(obj.get("parquet_files",[])),
+              "parquet_entries":len(entries),"total_parquet_bytes":sum(int(x.get("size") or 0) for x in entries),
+              "by_config":by_config,
               "entries":[{"config":x.get("config"),"split":x.get("split"),"filename":x.get("filename"),
                           "size":x.get("size"),"url":safe_url(x.get("url",""))}
-                         for x in obj.get("parquet_files",[])[:8]]}
+                         for x in entries[:8]]}
 
     tree="https://huggingface.co/api/datasets/"+DATASET+"/tree/"+quote(revision,safe="")+"/liquidations?recursive=false&expand=true&limit=100"
     tree_rec,items=json_get(tree);receipt["steps"]["tree_liquidations"]=tree_rec
@@ -136,7 +155,7 @@ def main():
         summary={"rows":table.num_rows,"columns":[{"name":f.name,"type":str(f.type)} for f in table.schema],
           "required_fields_present":all(x in cols for x in ("timestamp","coin","side","direction","liquidation_method","price","size"))}
         if "coin" in cols:
-            summary["coin_counts"]={str(k):int(v) for k,v in zip(*__import__("numpy").unique(table["coin"].to_pylist(),return_counts=True))}
+            summary["coin_counts"]={str(k):int(v) for k,v in Counter(table["coin"].to_pylist()).items()}
         receipt["sample_parquet"]=summary
     except Exception as e: receipt["sample_parquet"]={"error":f"{type(e).__name__}: {e}"}
 
@@ -147,7 +166,7 @@ def main():
         con=duckdb.connect(database=":memory:")
         con.execute("INSTALL httpfs; LOAD httpfs; SET http_timeout=20000")
         safe=file_url.replace("'","''")
-        query=("SELECT timestamp, coin, side, direction, liquidation_method, price, size "
+        query=("SELECT CAST(timestamp AS VARCHAR), coin, side, direction, liquidation_method, price, size "
                f"FROM read_parquet('{safe}') WHERE coin IN ('BTC','ETH') LIMIT 5")
         t=time.monotonic();rows=con.execute(query).fetchall()
         receipt["duckdb_remote"]={"status":"PASS","version":duckdb.__version__,
@@ -158,7 +177,7 @@ def main():
 
     if receipt.get("sample_parquet",{}).get("required_fields_present") and receipt.get("integrity",{}).get("size_match") and receipt.get("integrity",{}).get("sha256_match") is not False:
         receipt["status"]="SOURCE_SAMPLE_PASS_ONLY"
-    finish(receipt)
+    return finish(receipt)
 
 def finish(receipt):
     receipt["finished_utc"]=now()
@@ -172,4 +191,4 @@ def finish(receipt):
 
 if __name__=="__main__":
     r=main()
-    if r.get("status")!="SOURCE_SAMPLE_PASS_ONLY":sys.exit(2)
+    if not isinstance(r,dict) or r.get("status")!="SOURCE_SAMPLE_PASS_ONLY":sys.exit(2)
