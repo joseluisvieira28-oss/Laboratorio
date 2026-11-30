@@ -22,6 +22,7 @@ Official Binance monthly USDEUSDT aggTrades October 2025 archive downloaded and 
 - In 20:30–23:00 UTC, 81,055 aggTrade rows, 912.06M USDe base volume, 835.04M USDT quote notional.
 - Minimum observed print: 0.65 USDT at 21:54:24.242962 UTC; 55,726 USDe, 36,221.90 USDT. Binance field says buyer was maker (seller aggressor). A print is executed volume already consumed, not remaining depth nor a new buyer's fill.
 - Threshold print intervals: <=0.90 from 21:20:58.720615 to 21:58:05.124523; <=0.95 to 22:16:34.553347; <=0.99 to 22:54:44.071816. Not continuous executable quote windows.
+- Bybit's official docs describe public historical-trade downloads, but its official history page returned HTTP 403 / “Site Unavailable” in the browser and on a single direct request; one reload did not change it. The access failure is recorded in `receipts/bybit_historical_trades_access_001.json`; no bypass was attempted.
 - No synchronized Bybit/DEX book/fills, historical depth, deposit/withdraw status, direct redemption eligibility, or net PnL reconstructed.
 - Ethena official governance pages conflict on event redemptions: ~$1.2B in summary vs ~$1.9B across Oct 10–11 and ~$1.6B in one day. Treat as reported aggregate until definitions/flows are reconciled.
 - F02 conclusion remains no demonstrated arbitrage edge: the 0.65 transaction is verified, tradeability is not.
@@ -30,4 +31,4 @@ Official Binance monthly USDEUSDT aggTrades October 2025 archive downloaded and 
 
 F01-A/D removal principal and migration reconciliation, tick-depth/full block-time replay, ERC-4626/Yearn/Morpho historical redemption states, synchronized USDe cross-venue execution, and F03 direct-exposure matrix/control are not yet complete. Five capital sizes, latency grid, 30 independent groups, holdout, multiple-testing correction, operation cost, annual capacity and full CHF net PnL remain unavailable, not zero.
 
-**Overall current verdict: NO-GO for deployment/promotion.** O04 tested proxy: NO-EDGE. O01: INEXEQUÍVEL on evidence gathered. F02: no edge demonstrated; A–C inconclusive, D unproven/infeasible on available evidence, E abstention. F03 and remaining F02: INCONCLUSIVE / NOT TESTED to requested economic gate. No hypothesis merits GO prospectivo or Diamond candidate.
+**Checkpoint 005. Overall current verdict: NO-GO for deployment/promotion.** O04 tested proxy: NO-EDGE. O01: INEXEQUÍVEL on evidence gathered. F02: no edge demonstrated; A–C inconclusive, D unproven/infeasible on available evidence, E abstention. F03 and remaining F02: INCONCLUSIVE / NOT TESTED to requested economic gate. No hypothesis merits GO prospectivo or Diamond candidate.
