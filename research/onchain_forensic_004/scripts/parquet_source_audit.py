@@ -20,7 +20,7 @@ def main():
     for p in a.files:
         pf=pq.ParquetFile(p)
         names=pf.schema_arrow.names
-        temporal=[n for n in names if any(k in n.lower() for k in ("time","date","block"))]
+        temporal=[n for n in names if n=="__index_level_0__" or any(k in n.lower() for k in ("time","date","block"))]
         tables=pq.read_table(p,columns=temporal)
         cols={}
         for n in temporal:
