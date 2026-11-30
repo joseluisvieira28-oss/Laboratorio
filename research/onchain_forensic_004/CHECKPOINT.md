@@ -1,30 +1,30 @@
-# ONCHAIN-FORENSIC-DIAMANTE-004 — checkpoint 001
+# ONCHAIN-FORENSIC-DIAMANTE-004 — checkpoint 002
 
-**State:** pinned sources inventoried; first targeted hourly pool inventory completed. No trading/PnL simulation.
-**Reference head:** `cf478c38f16214507900af42dd137fdab6d1226c` (PR #412).
-**Branch / PR:** `research/onchain-forensic-diamante-004` / [draft #414](https://github.com/joseluisvieira28-oss/Laboratorio/pull/414).
-**Previous verdicts preserved:** PR #412 daily strategy and automated capital protection NO-GO; no executable profitability evidence. PR #411 result concentrated in Humanity Protocol; ETH/BTC contagion placebo failed.
+**State:** F01 source gate and signal-only freeze persisted. Conditional outcome replay has not started.
+**Reference:** PR #412 head `cf478c38f16214507900af42dd137fdab6d1226c`.
+**Branch / draft:** `research/onchain-forensic-diamante-004` / [PR #414](https://github.com/joseluisvieira28-oss/Laboratorio/pull/414).
+**Preserved decisions:** PR #412 daily strategy and automated protection NO-GO; no executable profitability proof. PR #411 result concentrated in Humanity Protocol; ETH/BTC placebo failed.
 
-## Confirmed persistence
+## Persisted data and checks
 
-- Pinned source inventory and file sizes are in `source_manifest.json`.
-- Exact HF tick Parquet was downloaded; 70,644,015 bytes; local SHA-256 matched upstream LFS SHA-256 `7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f`.
-- HF raw file is in Drive [tick_liquidity_hourly.parquet](https://drive.google.com/file/d/1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN/view?usp=drivesdk), size re-read as 70,644,015 bytes. The raw-file fetch returned a user-scoped file reference, confirming it is retrievable.
-- QuantLet Curve 3pool hourly Parquet downloaded from the pinned commit; 7,133,178 bytes; SHA-256 `47029b5b21c229fd53a74f071f64a31d769779658500a820584a4d8595afea86`; verified Git blob SHA-1 `84857cb856eb94398b8e7ded0b7f64cea976c855`. It is in Drive [curve_3pool_hourly.parquet](https://drive.google.com/file/d/1vdjFqXWLD16vPzqEXrcMnoSGSJQrqz6U/view?usp=drivesdk), and a raw-file fetch returned a retrievable reference.
-- Reproducible script `scripts/hf_pool_inventory.py` SHA-256 `b22695847fa22d3f64cc029c8e5aa5b2fe8c5644fc20ff660cff662ef0c7328a`; results `results/hf_pool_inventory_001.json` SHA-256 `51ecdde92a301283d449647a65ba62edbf490420337012853a89ffdfd443e082`.
-- Runtime for this inventory: Python 3.12.14, pyarrow 26.0.1, pandas 2.2.3.
+- HF tick-level Uniswap file: 70,644,015 bytes; local SHA-256 matched upstream LFS SHA-256 `7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f`; stored in Drive and re-fetched as a remote file reference.
+- QuantLet Curve 3pool hourly file: 7,133,178 bytes; SHA-256 `47029b5b21c229fd53a74f071f64a31d769779658500a820584a4d8595afea86`; verified Git object SHA-1; stored/re-fetched from Drive.
+- QuantLet Uniswap USDC/USDT metrics: 10,272,611 bytes; SHA-256 `27caf0b6e2929c533213a6e2460a67c747ace5b2df0054e773e146c42c786717`; stored/re-fetched from Drive.
+- QuantLet 3CRV LP events: 73,125,215 bytes; SHA-256 `754ffa3bef67adc87567c6c7821b239ef011c77fd3c99989fdb118ee61c53628`; stored/re-fetched from Drive.
+- Drive folder: [ONCHAIN-FORENSIC-DIAMANTE-004](https://drive.google.com/drive/folders/1q7TZitjLBcwqBYCcMlGzv7GwO7RVnPdJ).
+- Machine-readable checksums and source refs: `source_manifest.json` and `receipts/`. Source findings: `SOURCE_GATE_001.md`.
 
-## First measured result
+## Measured source and signal diagnostics
 
-The two catalogued USDC/USDT pools each have 769 hourly snapshots, one current tick per snapshot and no missing current-tick liquidity rows. Coverage is 2023-02-28 00:00 through 2023-04-01 00:00 UTC. The second pool's tick rows are structurally usable for hourly diagnostics. The dataset does not supply minute-level quotes or transaction fills, and is too short to support 30 independent event groups or general economic promotion. Reported per-range token balances must not be summed or read as executable depth.
+- Curve 3pool series: 49,617 hourly points, 2020-09-06–2026-05-06 UTC. Its source schema contains token weights and balances.
+- USDC/USDT 0.01% and 0.05% pools: 38,070 consecutive hourly observations each, 2022-01-01–2026-05-06. Both target addresses match the HF pool catalog.
+- 3CRV event dataset: 1,108,218 block/log-identified records, 721,011 blocks, categories mint/burn/transfer. LP-token amounts are not underlying principal amounts.
+- HF tick dataset: only 769 hourly blocks across 33 days in 2023. Both target pools have one current tick per snapshot. It cannot on its own establish minute fills or independent event profitability.
+- Frozen O01/O04/O09 signal counts after cooldown: O01 one signal (2023-03-11 07:00 UTC), O09 zero; O04 177 signals in the 0.01% pool and 105 in the 0.05% pool across the source window. Only the first 12 per pool and period were selected before conditional outcome review. These pool signals are clustered and are not assumed independent.
+- The script did not load price or return columns during signal selection. Freeze: `F01_FREEZE.md`; frozen selections: `results/f01_signals_frozen_001.json`.
 
-## Current gate
+## Interpretation / next checkpoint
 
-- F01 source: **limited diagnostic source available**, not sufficient alone for economic promotion.
-- F01 mechanism/execution: not yet tested. No causal withdrawal or executable quote has been claimed.
-- F02/F03: not yet tested.
-- No expensive calculations may proceed without their corresponding source bytes, code, and checkpoint persisted first.
+F01 has adequate public data for a bounded hourly study and event accounting. The mechanism is not established: an active-liquidity fall alone may reflect tick migration or an index metric; Curve LP events still require mapping and reconciliation. The execution gate is unpassed because historical router quotes/fills have not been validated. No conditional returns, get_dy results, costs, or PnL have been calculated.
 
-## Next step
-
-Acquire and persist the pinned QuantLet event and pool-state tables (plus Curve LP event history), verify SHA-256 and Git object identifiers, then reconstruct actual Mint/Burn vs Collect and frozen Curve balance benchmarks. Keep hourly outputs diagnostic and classify any unverified execution assumptions explicitly.
+Next: inspect the exact event semantics and relevant dataset columns; replay frozen signals without changing thresholds; test free read-only historical RPC support before attempting quotes. Any signal without verifiable execution remains diagnostic. F02 and F03 are pending. No financial action was taken.
