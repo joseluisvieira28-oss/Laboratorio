@@ -1,0 +1,29 @@
+{
+  "receipt_id": "curve_o01_batch_rpc_failure_001",
+  "captured_utc": "2026-11-30",
+  "rpc": "https://eth.drpc.org",
+  "method": "historical JSON-RPC batch (eth_getBlockByNumber then eth_call)",
+  "purpose": "Frozen O01 single-event round-trip quote, no transaction",
+  "frozen_signal": "2023-03-11T07:00:00Z",
+  "expected_quotes": 20,
+  "completed_quotes": 0,
+  "runner_exit_code": 1,
+  "observed_error": "HTTP Error 400: Bad Request",
+  "traceback_stage": "entry batch submission in curve_o01_onesignal_economics.py",
+  "prior_single_call_smoke_test": {
+    "block_number": 16803517,
+    "block_hash": "0xfef270f3ec444bf17999e20e741ed9baff7fb917397f4284b6758536893cb4b1",
+    "method": "eth_call Curve 3pool get_dy(int128,int128,uint256), USDC index 1 to USDT index 2",
+    "amount_in": "100 USDC",
+    "output": "87.26244 USDT",
+    "interpretation": "one historical quote at one block, not a fill, not a round trip, not a strategy result"
+  },
+  "decision": "STOP further attempts at this endpoint after HTTP 400; no retry storm or alternate paid provider",
+  "limitations": [
+    "No raw provider response body or server-side reason was exposed by urllib HTTPError in the runner.",
+    "No entry or exit quotes were produced for frozen O01.",
+    "No CHF PnL, gas-adjusted result, slippage, execution probability, or trade was measured."
+  ],
+  "sha256_of_runner": "pending in repository content hash; runner stored at research/onchain_forensic_004/scripts/curve_o01_onesignal_economics.py",
+  "read_only": true
+}
