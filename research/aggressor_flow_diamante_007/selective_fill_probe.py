@@ -19,7 +19,7 @@ def get_json(url,cap=2_000_000):
   return json.loads(b),r.status,r.headers
 
 class RangeReader(io.RawIOBase):
- def __init__(self,url,size,max_bytes=25_000_000):
+ def __init__(self,url,size,max_bytes=180_000_000):
   self.url=url;self.size=size;self.pos=0;self.max_bytes=max_bytes;self.bytes=0;self.requests=[]
  def readable(self):return True
  def seekable(self):return True
