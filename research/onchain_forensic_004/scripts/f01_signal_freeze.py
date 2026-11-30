@@ -31,7 +31,7 @@ def main():
   got=sha(p)
   if got!=e:raise SystemExit(f"SHA256 mismatch for {p.name}: {got}")
  c=pq.read_table(a.curve,columns=["__index_level_0__","w_USDC"]).to_pandas()
- c=c.rename(columns={"__index_level_0__":"datetime"}).sort_values("datetime").set_index("datetime")
+ c=c.reset_index().rename(columns={"__index_level_0__":"datetime"}).sort_values("datetime").set_index("datetime")
  if c.index.has_duplicates:raise SystemExit("duplicate Curve timestamps")
  m=pq.read_table(a.metrics,columns=["datetime","pool","feeTier","liquidity"]).to_pandas()
  signals=[]
