@@ -1,52 +1,74 @@
 #!/usr/bin/env python3
-import hashlib, json, time
+import hashlib, io, json, time
 from urllib.request import Request, urlopen
 from urllib.parse import quote, urlsplit
-import duckdb
+import pyarrow.parquet as pq
 
 DATASET="Hydromancer/hyperliquid-reservoir"
 REV="6b40203b4363771c26d4b1ecfda7dca92263e3d4"
 H={"User-Agent":"AGGRESSOR-FLOW-DIAMANTE-008-selective-probe/1.0"}
+PATH="fills_perp/hyperliquid/fills_perp_hyperliquid_2025-12-15.parquet"
+EVENT_START="2025-12-15T14:40:00+00:00"
+EVENT_END="2025-12-15T15:00:00+00:00"
 
-def get_json(url,cap=4_000_000):
- t=time.monotonic()
+def get_json(url,cap=2_000_000):
  with urlopen(Request(url,headers=H),timeout=30) as r:
   b=r.read(cap+1)
   if len(b)>cap: raise RuntimeError("JSON cap exceeded")
-  return r.status,json.loads(b),round((time.monotonic()-t)*1000,1),len(b)
+  return json.loads(b),r.status,r.headers
 
-def range_get(url,start,end):
- req=Request(url,headers={**H,"Range":f"bytes={start}-{end}"})
- t=time.monotonic()
- with urlopen(req,timeout=30) as r:
-  b=r.read(end-start+2)
-  return {"http":r.status,"content_range":r.headers.get("Content-Range"),"bytes":len(b),"elapsed_ms":round((time.monotonic()-t)*1000,1),"final_host":urlsplit(r.geturl()).netloc,"sha256":hashlib.sha256(b).hexdigest(),"magic_ascii":b.decode("ascii","replace")}
+class RangeReader(io.RawIOBase):
+ def __init__(self,url,size,max_bytes=25_000_000):
+  self.url=url;self.size=size;self.pos=0;self.max_bytes=max_bytes;self.bytes=0;self.requests=[]
+ def readable(self):return True
+ def seekable(self):return True
+ def tell(self):return self.pos
+ def seek(self,offset,whence=io.SEEK_SET):
+  self.pos={io.SEEK_SET:offset,io.SEEK_CUR:self.pos+offset,io.SEEK_END:self.size+offset}[whence]
+  if self.pos<0:raise ValueError("negative seek")
+  return self.pos
+ def read(self,n=-1):
+  if n is None or n<0:n=self.size-self.pos
+  if n==0 or self.pos>=self.size:return b""
+  end=min(self.size,self.pos+n)-1
+  if self.bytes+(end-self.pos+1)>self.max_bytes:raise RuntimeError("RANGE_BYTE_CAP")
+  req=Request(self.url,headers={**H,"Range":f"bytes={self.pos}-{end}"})
+  start=time.monotonic()
+  with urlopen(req,timeout=45) as r:
+   b=r.read(end-self.pos+2);headers={k.lower():v for k,v in r.headers.items()}
+   if r.status!=206:raise RuntimeError("RANGE_HTTP_"+str(r.status))
+   if len(b)!=end-self.pos+1:raise RuntimeError("RANGE_LENGTH_MISMATCH")
+   self.requests.append({"start":self.pos,"end":end,"bytes":len(b),"etag":headers.get("etag"),"content_range":headers.get("content-range"),"host":urlsplit(r.geturl()).netloc,"ms":round((time.monotonic()-start)*1000,1)})
+  self.pos+=len(b);self.bytes+=len(b)
+  return b
 
-out={"revision":REV,"source":"Hydromancer/hyperliquid-reservoir","requester_pays":False}
+out={"revision":REV,"path":PATH,"event_start_utc":EVENT_START,"event_end_utc":EVENT_END,"requester_pays":False}
 tree="https://huggingface.co/api/datasets/"+DATASET+"/tree/"+REV+"/fills_perp/hyperliquid?recursive=false&expand=true&limit=100"
-status,items,ms,n=get_json(tree)
-date_file="fills_perp/hyperliquid/fills_perp_hyperliquid_2025-12-15.parquet"
-meta=next((x for x in items if x.get("path")==date_file),None)
-out["file_inventory"]={"http":status,"latency_ms":ms,"json_bytes":n,"listed_files":sum(x.get("type")=="file" for x in items),"sample_file":meta}
-if not meta: raise RuntimeError("target date file absent from first page")
-url="https://huggingface.co/datasets/"+DATASET+"/resolve/"+REV+"/"+quote(date_file,safe="/")+"?download=true"
-size=int(meta["size"])
-out["range_probe"]={"file_size":size,"start":range_get(url,0,7),"footer":range_get(url,max(0,size-8),size-1)}
-con=duckdb.connect(":memory:")
-con.execute("INSTALL httpfs; LOAD httpfs; SET http_timeout=30000; SET enable_object_cache=false")
-safe=url.replace("'","''")
-t=time.monotonic()
-schema=con.execute(f"DESCRIBE SELECT * FROM read_parquet('{safe}')").fetchall()
-out["schema"]=[{"name":x[0],"type":x[1]} for x in schema]
-names={x["name"] for x in out["schema"]}
-required=["timestamp","coin","side","direction","price","size","crossed","trade_id","tx_hash","order_id","is_liquidation"]
-out["required_field_presence"]={x:x in names for x in required}
-if "timestamp" in names and "coin" in names:
- q=(f"SELECT CAST(timestamp AS VARCHAR), coin, side, direction, price, size "
-    f"FROM read_parquet('{safe}') WHERE coin IN ('BTC','ETH') "
-    f"AND timestamp >= TIMESTAMP '2025-12-15 14:40:00' "
-    f"AND timestamp < TIMESTAMP '2025-12-15 15:00:00' LIMIT 10")
- t=time.monotonic();rows=con.execute(q).fetchall()
- out["selective_query"]={"status":"PASS","elapsed_ms":round((time.monotonic()-t)*1000,2),"rows":len(rows),"values":[[str(v) for v in row] for row in rows],"query":q.replace(safe,"<official-resolve-url>")}
-con.close()
-print(json.dumps(out,sort_keys=True))
+items,code,headers=get_json(tree)
+m=next(x for x in items if x.get("path")==PATH)
+out["file"]={"http":code,"size":m["size"],"sha256":(m.get("lfs") or {}).get("sha256") or (m.get("lfs") or {}).get("oid","").removeprefix("sha256:")}
+url="https://huggingface.co/datasets/"+DATASET+"/resolve/"+REV+"/"+quote(PATH,safe="/")+"?download=true"
+rr=RangeReader(url,int(m["size"]))
+pf=pq.ParquetFile(rr)
+names=pf.schema_arrow.names
+out["range_metadata"]={"schema":names,"row_groups":pf.metadata.num_row_groups,"rows":pf.metadata.num_rows,"bytes_fetched":rr.bytes,"requests":rr.requests}
+if "timestamp" not in names:raise RuntimeError("timestamp field missing")
+idx=names.index("timestamp")
+selected=[]
+for i in range(pf.metadata.num_row_groups):
+ col=pf.metadata.row_group(i).column(idx)
+ st=col.statistics
+ if not st or not st.has_min_max:
+  selected.append(i);continue
+ lo=str(st.min);hi=str(st.max)
+ if lo<=EVENT_END and hi>=EVENT_START:
+  selected.append(i)
+out["time_pruning"]={"selected_row_groups":selected,"selected_count":len(selected),"fraction":len(selected)/pf.metadata.num_row_groups if pf.metadata.num_row_groups else None,"sample_group_ranges":[]}
+for i in range(min(pf.metadata.num_row_groups,4)):
+ st=pf.metadata.row_group(i).column(idx).statistics
+ out["time_pruning"]["sample_group_ranges"].append({"group":i,"min":str(st.min) if st and st.has_min_max else None,"max":str(st.max) if st and st.has_min_max else None})
+if selected:
+ table=pf.read_row_groups(selected,columns=["timestamp","coin","side","direction","price","size","crossed","trade_id","tx_hash","order_id","is_liquidation"])
+ out["event_slice"]={"rows_fetched":table.num_rows,"bytes_fetched_including_footer":rr.bytes,"schema_columns":table.schema.names,"sample_rows":table.slice(0,8).to_pylist()}
+ out["range_metadata"]["bytes_fetched"]=rr.bytes;out["range_metadata"]["requests"]=rr.requests
+print(json.dumps(out,sort_keys=True,default=str))
