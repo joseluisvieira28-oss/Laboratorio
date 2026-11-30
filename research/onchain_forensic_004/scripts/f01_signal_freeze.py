@@ -19,7 +19,7 @@ def sha(p):
 def cooldown(rows):
  out=[];last=None
  for r in rows:
-  t=r["signal_utc"]
+  t=pd.Timestamp(r["signal_utc"])
   if last is None or t-last>=COOLDOWN:
    out.append(r);last=t
  return out
