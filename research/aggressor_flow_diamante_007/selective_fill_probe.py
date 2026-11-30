@@ -16,7 +16,7 @@ def get_json(url,cap=4_000_000):
 
 out={"revision":REV,"source":"Hydromancer/hyperliquid-reservoir","requester_pays":False,"configs":{}}
 for config in ("fills_perp","orderbooks_perps","candles_1m"):
- url="https://huggingface.co/api/datasets/"+DATASET+"/tree/"+REV+"/"+config+"?recursive=false&expand=true&limit=1000"
+ url="https://huggingface.co/api/datasets/"+DATASET+"/tree/"+REV+"/"+config+"?recursive=false&expand=true&limit=100"
  status,items,ms,n=get_json(url)
  files=[]
  for x in items:
