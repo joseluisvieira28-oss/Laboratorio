@@ -56,21 +56,31 @@
         "8a687bfc2345f11f1b27337d909bacc74ace1db2"
       ]
     ],
-    "hash_note": "Tree blob IDs are Git SHA-1 object IDs, not SHA-256 digests of downloaded bytes. No QuantLet parquet payloads downloaded yet.",
+    "hash_note": "Git tree blob IDs are SHA-1 object IDs; downloaded-file SHA-256 values are recorded per raw payload. All listed payloads were downloaded, hashed and uploaded to Drive; re-fetch receipts exist.",
     "raw_payloads": [
       {
         "path": "4. Stablecoin liquidity ownership/curve_3pool_hourly.parquet",
         "bytes": 7133178,
         "sha256": "47029b5b21c229fd53a74f071f64a31d769779658500a820584a4d8595afea86",
-        "drive_id": "1vdjFqXWLD16vPzqEXrcMnoSGSJQrqz6U",
-        "drive_url": "https://drive.google.com/file/d/1vdjFqXWLD16vPzqEXrcMnoSGSJQrqz6U/view?usp=drivesdk"
+        "drive_id": "1vdjFqXWLD16vPzqEXrcMnoSGSJQrqz6U"
       },
       {
         "path": "4. Stablecoin liquidity ownership/3CRV_lpevents.parquet",
         "bytes": 73125215,
         "sha256": "754ffa3bef67adc87567c6c7821b239ef011c77fd3c99989fdb118ee61c53628",
-        "drive_id": "1irUVKcRRZuZ2wJcb7KQq3Q-o3NV2bG56",
-        "drive_url": "https://drive.google.com/file/d/1irUVKcRRZuZ2wJcb7KQq3Q-o3NV2bG56/view?usp=drivesdk"
+        "drive_id": "1irUVKcRRZuZ2wJcb7KQq3Q-o3NV2bG56"
+      },
+      {
+        "path": "4. Stablecoin liquidity ownership/USDC_USDT_hourly_metrics.parquet",
+        "bytes": 10272611,
+        "sha256": "27caf0b6e2929c533213a6e2460a67c747ace5b2df0054e773e146c42c786717",
+        "drive_id": "1g5aReMP9zTZVRBbbOKhTBr_BwYOkwqCU"
+      },
+      {
+        "path": "4. Stablecoin liquidity ownership/hourly_blocks.parquet",
+        "bytes": 6203526,
+        "sha256": "ad4da16c31680f94b4ee7b14b61470ffb10d32745f82ca1035a6e909be60660c",
+        "drive_id": "1Fv5NL_CMqIJadZhSbH0Hr8POdivljZT4"
       }
     ]
   },
@@ -116,7 +126,11 @@
       }
     ],
     "drive_file_id": "1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN",
-    "drive_url": "https://drive.google.com/file/d/1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN/view?usp=drivesdk"
+    "drive_url": "https://drive.google.com/file/d/1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN/view?usp=drivesdk",
+    "raw_payload_status": {
+      "sha256": "7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f",
+      "drive_file_id": "1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN"
+    }
   },
   "gate_observations": [
     "The Hugging Face release is a single 33-day hourly historical window, not a long continuous sample; it cannot alone supply 30 independent events/groups or test general economic profitability.",
@@ -124,5 +138,30 @@
     "The HF pool catalog identifies two USDC/USDT pools, but excludes both from the paper's DiD estimation sample. This requires separate treatment and is not validation evidence.",
     "The dataset README attributes raw tick lists to the Uniswap v3 subgraph and pool state to public archive nodes; no event-by-event Mint/Burn accounting is included in this HF file.",
     "QuantLet metadata confirms the requested hourly Parquet sources exist at the pinned commit; source coverage and raw-byte SHA-256 remain to be verified from the files."
+  ],
+  "binance_usdeusdt_aggtrades_2025_10": {
+    "source": "https://data.binance.vision/data/spot/monthly/aggTrades/USDEUSDT/USDEUSDT-aggTrades-2025-10.zip",
+    "bytes": 4105806,
+    "sha256": "0fd1fd5d10524d545ab08a81e05243b73f5bc274e9746bfbdd97f3e2cb96149c",
+    "upstream_checksum_matches": true,
+    "drive_file_id": "1NE-Dz278zL6N3KNI_9GA2opNQIJjnsFW",
+    "checksum_drive_file_id": "1TlWfr2FqKIstu2qPaR9fjqfzLGeBw2J0",
+    "window_trade_rows": 81055,
+    "window_min_print_utc": "2025-10-10T21:54:24.242962Z",
+    "window_min_price_usdt": 0.65
+  },
+  "checkpoint_drive_files": [
+    {
+      "name": "CHECKPOINT-003.md",
+      "drive_id": "1g9X8k8ScTcucwVd1JxPYFU0nlSu0S9It"
+    },
+    {
+      "name": "CHECKPOINT-004.md",
+      "drive_id": "1e0UsuDgjxe-vllV7R88qFt4p-3UoE2tp"
+    },
+    {
+      "name": "CHECKPOINT-005.md",
+      "drive_id": "1VDQuTu-r9ZeTgQqjVUtfTXbGHhIieleO"
+    }
   ]
 }
