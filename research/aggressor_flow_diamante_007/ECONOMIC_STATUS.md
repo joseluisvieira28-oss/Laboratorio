@@ -1,8 +1,13 @@
-# AGGRESSOR-FLOW-DIAMANTE-007 — estado e decisão em 2026-11-30
+# AGGRESSOR-FLOW-DIAMANTE-007/008 — estado e decisão em 2026-11-30
 
-## Veredito atual
+## Veredito atual após SOURCE BREAKTHROUGH-008
 
-**SOURCE_BLOCKED / hipótese nova não testada / nenhuma decisão económica final sobre existência de edge.** Isto não é evidência de que a estratégia perde; é ausência de medição. Não há 500 episódios avaliados, trades hipotéticos, retornos, drawdown ou intervalo de confiança calculado nesta missão.
+**INSUFFICIENT_EVIDENCE.** A fonte já não está bloqueada: foram validados 17 ficheiros mensais de liquidações (319.984.459 bytes, hashes LFS coincidentes) e identificados 654 clusters forçados BTC/ETH. Nenhum sinal de procura genuína, operação, retorno, custo completo, drawdown, benchmark ou holdout foi calculado. Não é ECONOMIC_NO_GO nem evidência de edge. Relatório completo: research/aggressor_flow_diamante_007/SOURCE_BREAKTHROUGH_008.md.
+
+## Estado inicial histórico do DIAMANTE-007
+
+O texto abaixo documenta corretamente o estado antes do acesso via GitHub Actions. Foi supersedido como estado de fonte pelo DIAMANTE-008; o protocolo congelado e os veredictos económicos anteriores permanecem intactos.
+
 
 ## Recuperação dos resultados anteriores
 
@@ -15,7 +20,7 @@
 | Source reliability PRs #335–#339 | Cobertura/qualidade de feed e auditorias; nenhuma prova de PnL ou edge; V2.3 parity não reproduziu o ganho relativo de L50; V2.4 submetido com captura então em curso, estado final não verificado nesta recuperação | Prova de fonte apenas. Não classificar como resultado económico. |
 | DIAMANTE-006 exploratório | 24/35 BTC e 30/36 ETH corretamente classificados; sem demonstração de rentabilidade | Classificação não é PnL; não reutilizar como confirmação. |
 
-## Fontes consultadas e resultado do acesso
+## Fontes consultadas e resultado do acesso inicial (pré-008)
 
 1. Hydromancer Reservoir, cartão Hugging Face: anuncia CC BY 4.0; campos de fills permitem distinguir `Open Long`, `Close Short`, flip e tipos de liquidação; a tabela de liquidações separa `market` (execução no livro) e `backstop` (assunção da posição); candles 1m e snapshots top-20 L2 1m. O snapshot HF observado cobre 18/11/2025–17/11/2026; o arquivo S3 é requester-pays. L2 só começa em 15/12/2025. Fonte: https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir
 2. Hyperliquid Historical Data: arquivo público de L2/asset contexts é requester-pays e a publicação pode ser incompleta; o próprio arquivo não fornece o histórico completo de candles. Fonte: https://hyperliquid.gitbook.io/hyperliquid-docs/historical-data
@@ -24,7 +29,7 @@
 
 Tentativa de cabeçalho HTTPS ao endpoint Hugging Face pelo terminal de trabalho expirou por timeout DNS em 30/11/2026. Nenhum Parquet foi transferido, nenhum AWS/S3 request-payer foi iniciado e nenhum resultado de mercado novo foi consultado/calculado. O cartão e os schemas públicos foram lidos para validar a viabilidade e congelar o protocolo; nenhum outcome por episódio foi examinado.
 
-## Respostas diretas às dez perguntas
+## Respostas diretas às dez perguntas — estado inicial do DIAMANTE-007, supersedido pela adenda DIAMANTE-008
 
 1. Hipóteses efetivamente testadas nesta missão: **0**. O protocolo novo está congelado, ainda não executado.
 2. Operações históricas avaliadas nesta missão: **0**.
