@@ -48,10 +48,11 @@ def main():
  valid=[r for r in rows if r["gross_return_pct"] is not None]
  # Cluster by UTC signal week to avoid treating pool observations in one week as independent.
  grouped={}
- for r in valid:
-  wk=pd.Timestamp(r["signal_utc"]).strftime("%G-W%V")
-  grouped.setdefault(wk,[]).append(r)
- diffs=np.array([np.mean([x["paired_excess_pct"] for x in v if x["paired_excess_pct"] is not None]) for v in grouped.values()])
+ for r in rows:
+  if r["paired_excess_pct"] is not None:
+   wk=pd.Timestamp(r["signal_utc"]).strftime("%G-W%V")
+   grouped.setdefault(wk,[]).append(r["paired_excess_pct"])
+ diffs=np.array([np.mean(v) for v in grouped.values()])
  rng=np.random.default_rng(20261130);boot=[]
  if len(diffs):
   idx=rng.integers(0,len(diffs),size=(10000,len(diffs)))
@@ -61,7 +62,7 @@ def main():
   subset=[r for r in rows if (r["pool"],r["group"])==key]
   vs=[r for r in subset if r["gross_return_pct"] is not None]
   summary[key[0]+"|"+key[1]]={
-   "selected":len(subset),"with_complete_hourly_prices":len(vs),
+   "selected":len(subset),"with_complete_hourly_prices":len(vs),"complete_matched_pairs":sum(r["paired_excess_pct"] is not None for r in vs),
    "hits_gt_1pct":sum(r["economic_hit_gt_1pct"] for r in vs),
    "hit_rate":float(np.mean([r["economic_hit_gt_1pct"] for r in vs])) if vs else None,
    "mean_gross_pct":float(np.mean([r["gross_return_pct"] for r in vs])) if vs else None,
@@ -70,6 +71,6 @@ def main():
    "mean_paired_excess_pct":float(np.mean([r["paired_excess_pct"] for r in vs if r["paired_excess_pct"] is not None])) if vs else None,
    "mean_net_pre_gas_bps":{"fee_only":float(np.mean([r["fee_only_pre_gas_pct"] for r in vs])*100),"base":float(np.mean([r["base_friction_pre_gas_pct"] for r in vs])*100),"adverse":float(np.mean([r["adverse_friction_pre_gas_pct"] for r in vs])*100),"severe":float(np.mean([r["severe_friction_pre_gas_pct"] for r in vs])*100)} if vs else None
   }
- out={"metrics_sha256":METRICS_SHA,"frozen_signal_file_sha256":sha(a.signals),"selected_signal_rows":len(rows),"complete_outcomes":len(valid),"outcome_direction":"short USDC / long USDT; gross ratio = price1_per_0(entry) / price1_per_0(exit) - 1","entry_lag_hours":1,"holding_hours":24,"placebo":"same pool, same hour 7 days earlier; same 24-hour hold","event_label":"gross USDC underperformance >=1%, inherited from PR #412 loss threshold","cluster_unit":"UTC signal week across both fee-tier pools","independent_week_clusters":len(grouped),"pooled_mean_gross_pct":float(np.mean([r["gross_return_pct"] for r in valid])) if valid else None,"pooled_mean_placebo_pct":float(np.mean([r["placebo_return_pct"] for r in valid if r["placebo_return_pct"] is not None])) if valid else None,"pooled_mean_paired_excess_pct":float(np.mean([r["paired_excess_pct"] for r in valid if r["paired_excess_pct"] is not None])) if valid else None,"week_cluster_bootstrap_95pct_ci_paired_excess_pct":[float(np.quantile(boot,.025)),float(np.quantile(boot,.975))] if len(boot) else None,"bootstrap_seed":20261130,"bootstrap_reps":10000,"by_pool_period":summary,"observations":rows,"limitations":["Hourly index price is not a bid/ask, quote, or fill; no volume/depth-limited execution is shown.","Gas, historical CHF/USD, financing, short availability, and counterparty constraints are not included.","Signal-only thresholds were frozen before this conditional outcome replay; price index outcomes remain retrospective.","This result is not an executable PnL or a holdout independent from public 2023 stress events."]}
+ out={"metrics_sha256":METRICS_SHA,"frozen_signal_file_sha256":sha(a.signals),"selected_signal_rows":len(rows),"complete_outcomes":len(valid),"complete_matched_pairs":sum(r["paired_excess_pct"] is not None for r in valid),"outcome_direction":"short USDC / long USDT; gross ratio = price1_per_0(entry) / price1_per_0(exit) - 1","entry_lag_hours":1,"holding_hours":24,"placebo":"same pool, same hour 7 days earlier; same 24-hour hold","event_label":"gross USDC underperformance >=1%, inherited from PR #412 loss threshold","cluster_unit":"UTC signal week across both fee-tier pools","independent_week_clusters":len(grouped),"pooled_mean_gross_pct":float(np.mean([r["gross_return_pct"] for r in valid])) if valid else None,"pooled_mean_placebo_pct":float(np.mean([r["placebo_return_pct"] for r in valid if r["placebo_return_pct"] is not None])) if valid else None,"pooled_mean_paired_excess_pct":float(np.mean([r["paired_excess_pct"] for r in valid if r["paired_excess_pct"] is not None])) if valid else None,"week_cluster_bootstrap_95pct_ci_paired_excess_pct":[float(np.quantile(boot,.025)),float(np.quantile(boot,.975))] if len(boot) else None,"bootstrap_seed":20261130,"bootstrap_reps":10000,"by_pool_period":summary,"observations":rows,"limitations":["Hourly index price is not a bid/ask, quote, or fill; no volume/depth-limited execution is shown.","Gas, historical CHF/USD, financing, short availability, and counterparty constraints are not included.","Signal-only thresholds were frozen before this conditional outcome replay; price index outcomes remain retrospective.","This result is not an executable PnL or a holdout independent from public 2023 stress events."]}
  a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(out,indent=2)+"\n");print(json.dumps({k:v for k,v in out.items() if k!="observations"},indent=2))
 if __name__=="__main__":main()
