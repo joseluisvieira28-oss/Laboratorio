@@ -67,6 +67,7 @@ def main():
  work=[]
  for s in curve:
   sig=pd.Timestamp(s["signal_utc"])
+  if sig.tzinfo is None:sig=sig.tz_localize("UTC")
   for leg,hour in [("entry",sig+pd.Timedelta(hours=1)),("exit",sig+pd.Timedelta(hours=25))]:
    if hour not in lookup:raise SystemExit(f"hour block not found: {hour}")
    snapnum,snaphash,snapts=lookup[hour]
