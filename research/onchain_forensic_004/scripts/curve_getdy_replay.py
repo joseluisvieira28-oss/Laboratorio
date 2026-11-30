@@ -44,8 +44,9 @@ def fx_rate(date,usd_csv,chf_csv):
  d=[x for x in eligible if x<date]
  if not d:raise ValueError("no pre-decision ECB FX observation")
  day=d[-1]
- # ECB USD/EUR divided by CHF/EUR = CHF per USD; using strictly prior date avoids release-time lookahead.
- rate=usd[day]/chf[day]
+ # These ECB series are USD per EUR and CHF per EUR; CHF per USD = CHF/EUR divided by USD/EUR.
+ # Use a strictly prior observation date to avoid release-time lookahead.
+ rate=chf[day]/usd[day]
  return day,rate
 def main():
  ap=argparse.ArgumentParser()
