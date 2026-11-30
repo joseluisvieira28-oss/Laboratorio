@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import hashlib, io, json, time
+from datetime import datetime
 from urllib.request import Request, urlopen
 from urllib.parse import quote, urlsplit
 import pyarrow.parquet as pq
@@ -8,8 +9,8 @@ DATASET="Hydromancer/hyperliquid-reservoir"
 REV="6b40203b4363771c26d4b1ecfda7dca92263e3d4"
 H={"User-Agent":"AGGRESSOR-FLOW-DIAMANTE-008-selective-probe/1.0"}
 PATH="fills_perp/hyperliquid/fills_perp_hyperliquid_2025-12-15.parquet"
-EVENT_START="2025-12-15T14:40:00+00:00"
-EVENT_END="2025-12-15T15:00:00+00:00"
+EVENT_START=datetime.fromisoformat("2025-12-15T14:40:00+00:00")
+EVENT_END=datetime.fromisoformat("2025-12-15T15:00:00+00:00")
 
 def get_json(url,cap=2_000_000):
  with urlopen(Request(url,headers=H),timeout=30) as r:
@@ -42,7 +43,7 @@ class RangeReader(io.RawIOBase):
   self.pos+=len(b);self.bytes+=len(b)
   return b
 
-out={"revision":REV,"path":PATH,"event_start_utc":EVENT_START,"event_end_utc":EVENT_END,"requester_pays":False}
+out={"revision":REV,"path":PATH,"event_start_utc":EVENT_START.isoformat(),"event_end_utc":EVENT_END.isoformat(),"requester_pays":False}
 tree="https://huggingface.co/api/datasets/"+DATASET+"/tree/"+REV+"/fills_perp/hyperliquid?recursive=false&expand=true&limit=100"
 items,code,headers=get_json(tree)
 m=next(x for x in items if x.get("path")==PATH)
