@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 import pyarrow.parquet as pq
 
-RPC="https://ethereum-rpc.publicnode.com"
+RPC="https://eth.drpc.org"
 POOL="0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7"
 SELECTOR="5e0d443f"  # get_dy(int128,int128,uint256)
 SIGNALS_SHA="9ff22f2b3697165563e9cda3dd62991290e112cfaa52b9867ac4526c0b038a19"
@@ -92,17 +92,17 @@ def main():
     tasks.append((s,entry,exit_,capital,usd,amount0,fx_day,fx,direction,i,j))
  def do(task):
   s,en,ex,capital,usd,amount0,fxday,fx,direction,i,j=task
-  qin=rpc("eth_call",[{"to":POOL,"data":data_hex(i,j,amount0)},{"blockHash":en["execution_block_hash"],"requireCanonical":True}])
+  qin=rpc("eth_call",[{"to":POOL,"data":data_hex(i,j,amount0)},hex(en["execution_block"])])
   if qin["response"].get("error"):return {"signal_utc":s["signal_utc"],"direction":direction,"capital_chf":capital,"status":"ENTRY_CALL_ERROR","entry":qin}
   out0=int(qin["response"]["result"],16)
   # Round-trip quote at the exit block using the exact first-leg output as input.
-  qout=rpc("eth_call",[{"to":POOL,"data":data_hex(j,i,out0)},{"blockHash":ex["execution_block_hash"],"requireCanonical":True}])
+  qout=rpc("eth_call",[{"to":POOL,"data":data_hex(j,i,out0)},hex(ex["execution_block"])])
   if qout["response"].get("error"):return {"signal_utc":s["signal_utc"],"direction":direction,"capital_chf":capital,"status":"EXIT_CALL_ERROR","entry":qin,"exit":qout}
   out1=int(qout["response"]["result"],16)
   ratio=Decimal(out1)/Decimal(amount0)
   return {"signal_utc":s["signal_utc"],"decision_utc":en["hour_utc"],"exit_utc":ex["hour_utc"],"direction":direction,"capital_chf":capital,"fx_observation_date":fxday,"chf_per_usd":str(fx),"input_amount_base_units":amount0,"entry_output_base_units":out0,"roundtrip_output_base_units":out1,"roundtrip_ratio":str(ratio),"roundtrip_return_pct":str((ratio-1)*100),"entry_block":en["execution_block"],"entry_block_hash":en["execution_block_hash"],"entry_base_fee_wei":en["base_fee_wei"],"exit_block":ex["execution_block"],"exit_block_hash":ex["execution_block_hash"],"exit_base_fee_wei":ex["base_fee_wei"],"entry_call":qin,"exit_call":qout,"status":"QUOTED_AT_CONFIRMED_BLOCK_STATE_NOT_FILL"}
- with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
   quotes=list(pool.map(do,tasks))
- out={"rpc":RPC,"chain_id":"0x1","pool":POOL,"selector":SELECTOR,"method":"get_dy(int128,int128,uint256)","index_map":{"DAI":0,"USDC":1,"USDT":2},"inputs":{"signals_sha256":sha(a.signals),"hourly_blocks_sha256":sha(a.blocks)},"block_policy":"Use last-block-at-or-before-hour mapping, then query execution block snapshot+1; verify historical calls by canonical blockHash where supported.","selected_curve_signals":len(curve),"quotes":quotes,"limits":["Historical eth_call output is a single-state quotation, not a fill. It omits latency between call and inclusion, MEV, gas payment, wallet eligibility, and failed/reverted transactions.","Only frozen Curve O01/O09 events are covered; O01 sample has one event and O09 has zero.","No transaction was sent and no wallet was used."]}
+ out={"rpc":RPC,"chain_id":"0x1","pool":POOL,"selector":SELECTOR,"method":"get_dy(int128,int128,uint256)","index_map":{"DAI":0,"USDC":1,"USDT":2},"inputs":{"signals_sha256":sha(a.signals),"hourly_blocks_sha256":sha(a.blocks)},"block_policy":"Use last-block-at-or-before-hour mapping, then query execution block snapshot+1. eth_call uses its exact block number; header hash is separately retained. EIP-1898 blockHash call syntax was not relied on.","selected_curve_signals":len(curve),"quotes":quotes,"limits":["Historical eth_call output is a single-state quotation, not a fill. It omits latency between call and inclusion, MEV, gas payment, wallet eligibility, and failed/reverted transactions.","Only frozen Curve O01/O09 events are covered; O01 sample has one event and O09 has zero.","No transaction was sent and no wallet was used."]}
  a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(out,indent=2)+"\n");print(json.dumps({"selected_curve_signals":len(curve),"quotes":len(quotes),"statuses":{x["status"]:sum(y["status"]==x["status"] for y in quotes) for x in quotes},"output":str(a.output)},indent=2))
 if __name__=="__main__":main()
