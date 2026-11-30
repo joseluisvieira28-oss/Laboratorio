@@ -1,30 +1,31 @@
-# ONCHAIN-FORENSIC-DIAMANTE-004 — checkpoint 002
+# ONCHAIN-FORENSIC-DIAMANTE-004 — checkpoint 003 (2026-11-30)
 
-**State:** F01 source gate and signal-only freeze persisted. Conditional outcome replay has not started.
-**Reference:** PR #412 head `cf478c38f16214507900af42dd137fdab6d1226c`.
-**Branch / draft:** `research/onchain-forensic-diamante-004` / [PR #414](https://github.com/joseluisvieira28-oss/Laboratorio/pull/414).
-**Preserved decisions:** PR #412 daily strategy and automated protection NO-GO; no executable profitability proof. PR #411 result concentrated in Humanity Protocol; ETH/BTC placebo failed.
+**Branch / draft:** `research/onchain-forensic-diamante-004` / [PR #414](https://github.com/joseluisvieira28-oss/Laboratorio/pull/414). Reference #412 head `cf478c38f16214507900af42dd137fdab6d1226c`. No financial action occurred.
 
-## Persisted data and checks
+## Preserved prior decisions
 
-- HF tick-level Uniswap file: 70,644,015 bytes; local SHA-256 matched upstream LFS SHA-256 `7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f`; stored in Drive and re-fetched as a remote file reference.
-- QuantLet Curve 3pool hourly file: 7,133,178 bytes; SHA-256 `47029b5b21c229fd53a74f071f64a31d769779658500a820584a4d8595afea86`; verified Git object SHA-1; stored/re-fetched from Drive.
-- QuantLet Uniswap USDC/USDT metrics: 10,272,611 bytes; SHA-256 `27caf0b6e2929c533213a6e2460a67c747ace5b2df0054e773e146c42c786717`; stored/re-fetched from Drive.
-- QuantLet 3CRV LP events: 73,125,215 bytes; SHA-256 `754ffa3bef67adc87567c6c7821b239ef011c77fd3c99989fdb118ee61c53628`; stored/re-fetched from Drive.
-- Drive folder: [ONCHAIN-FORENSIC-DIAMANTE-004](https://drive.google.com/drive/folders/1q7TZitjLBcwqBYCcMlGzv7GwO7RVnPdJ).
-- Machine-readable checksums and source refs: `source_manifest.json` and `receipts/`. Source findings: `SOURCE_GATE_001.md`.
+- PR #412 daily strategy and automated protection remain NO-GO; no executable profitability proof.
+- PR #411's positive result was concentrated in Humanity Protocol; ETH/BTC placebo failed.
+- No rejected hypothesis was retuned or promoted.
 
-## Measured source and signal diagnostics
+## Persisted data/source checkpoint
 
-- Curve 3pool series: 49,617 hourly points, 2020-09-06–2026-05-06 UTC. Its source schema contains token weights and balances.
-- USDC/USDT 0.01% and 0.05% pools: 38,070 consecutive hourly observations each, 2022-01-01–2026-05-06. Both target addresses match the HF pool catalog.
-- 3CRV event dataset: 1,108,218 block/log-identified records, 721,011 blocks, categories mint/burn/transfer. LP-token amounts are not underlying principal amounts.
-- HF tick dataset: only 769 hourly blocks across 33 days in 2023. Both target pools have one current tick per snapshot. It cannot on its own establish minute fills or independent event profitability.
-- Frozen O01/O04/O09 signal counts after cooldown: O01 one signal (2023-03-11 07:00 UTC), O09 zero; O04 177 signals in the 0.01% pool and 105 in the 0.05% pool across the source window. Only the first 12 per pool and period were selected before conditional outcome review. These pool signals are clustered and are not assumed independent.
-- The script did not load price or return columns during signal selection. Freeze: `F01_FREEZE.md`; frozen selections: `results/f01_signals_frozen_001.json`.
+Raw pinned HF Uniswap tick Parquet (70,644,015 bytes; SHA256 `7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f`), QuantLet Curve hourly (7,133,178 bytes; SHA256 `47029b5b21c229fd53a74f071f64a31d769779658500a820584a4d8595afea86`), USDC/USDT metrics (10,272,611 bytes; SHA256 `27caf0b6e2929c533213a6e2460a67c747ace5b2df0054e773e146c42c786717`), 3CRV events (73,125,215 bytes; SHA256 `754ffa3bef67adc87567c6c7821b239ef011c77fd3c99989fdb118ee61c53628`), FX series, Binance daily ETHUSDT references, manifests and source receipts are in the repo/Drive folder [ONCHAIN-FORENSIC-DIAMANTE-004](https://drive.google.com/drive/folders/1q7TZitjLBcwqBYCcMlGzv7GwO7RVnPdJ). QuantLet pinned commit `1de905cfae2ce6e3963293e0213924d619f981d4`; HF revision `adc7b817b19410a7b83c964247d8f81c54580bd0`.
 
-## Interpretation / next checkpoint
+## Completed since checkpoint 002
 
-F01 has adequate public data for a bounded hourly study and event accounting. The mechanism is not established: an active-liquidity fall alone may reflect tick migration or an index metric; Curve LP events still require mapping and reconciliation. The execution gate is unpassed because historical router quotes/fills have not been validated. No conditional returns, get_dy results, costs, or PnL have been calculated.
+- Frozen F01 signal selection, without loading conditional returns: O01 one signal (2023-03-11 07:00Z), O09 zero; O04 selected first 12 per period and pool.
+- O04 hourly replay: 72 selected, 62 complete, 48 matched placebo pairs; 0/62 met the frozen +1% label. Mean signal diagnostic -0.386bp, placebo -0.261bp, paired excess +0.119bp; UTC-week cluster-bootstrap 95% interval [-1.15,+1.30]bp includes zero. With fixed fee plus assumed friction, mean base/adverse/severe diagnostics were -5.741/-15.741/-45.741bp before gas. This is hourly index analysis, not fills.
+- Historical Curve RPC test: one single-call block-state `get_dy` smoke quote succeeded (100 USDC -> 87.26244 USDT at block 16,803,517); the subsequent quote batch failed HTTP 400 before any entry/exit case. Failure receipt persisted. No retry storm.
+- Ethena governance primary sources reviewed for Oct 10–11, 2025: CEX/DEX dislocation and reported redemptions; issuer pages contain unresolved ~$1.2B vs ~$1.9B aggregate reporting. Binance states compensation window 21:36–22:16 UTC. These are official summaries, not our reconstructed books/fills.
 
-Next: inspect the exact event semantics and relevant dataset columns; replay frozen signals without changing thresholds; test free read-only historical RPC support before attempting quotes. Any signal without verifiable execution remains diagnostic. F02 and F03 are pending. No financial action was taken.
+## Current bounded interpretation
+
+- Frozen F01 O04 hourly proxy: **NO-EDGE for this rule**, not proof every block-level mechanism is false.
+- F01-A/D event principal reconciliation, block/minute executable depth, and migration remain incomplete.
+- F01 O01: **INEXEQUÍVEL on gathered evidence**; no economic PnL measured.
+- F02: the USDe episode is consistent with venue/oracle dislocation; no simultaneous executable arbitrage was proven. A–C lack synchronized books/fills; post-event transfer strategy D is not established as feasible; E abstention remains safest in the retrospective case. ERC-4626/Yearn/Morpho states not yet tested.
+- F03: no quantified pre-event direct exposure matrix or matched control was tested.
+- Required five-capital net CHF results, latency grid, 30 independent groups, holdout, corrected significance, and operating economics are unavailable. Do not report them as zero.
+
+**Overall: NO-GO for deployment/promotion today.** F01 O04 tested rule NO-EDGE; F01 quote gate INEXEQUÍVEL; F02/F03 INCONCLUSIVO/NOT TESTED. This remains an intermediate checkpoint, not a false claim of full-operation completion. No GO prospective or Diamond candidate.
