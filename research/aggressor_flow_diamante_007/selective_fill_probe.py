@@ -61,7 +61,7 @@ for i in range(pf.metadata.num_row_groups):
  st=col.statistics
  if not st or not st.has_min_max:
   selected.append(i);continue
- lo=str(st.min);hi=str(st.max)
+ lo=datetime.fromisoformat(str(st.min).replace('Z','+00:00'));hi=datetime.fromisoformat(str(st.max).replace('Z','+00:00'))
  if lo<=EVENT_END and hi>=EVENT_START:
   selected.append(i)
 out["time_pruning"]={"selected_row_groups":selected,"selected_count":len(selected),"fraction":len(selected)/pf.metadata.num_row_groups if pf.metadata.num_row_groups else None,"sample_group_ranges":[]}
