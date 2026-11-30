@@ -1,0 +1,110 @@
+{
+  "investigation": "ONCHAIN-FORENSIC-DIAMANTE-004",
+  "retrieval_date_utc": "2026-11-30",
+  "branch": "research/onchain-forensic-diamante-004",
+  "reference_commit": "cf478c38f16214507900af42dd137fdab6d1226c",
+  "quantlet": {
+    "repository": "https://github.com/QuantLet/onchain-insights",
+    "commit": "1de905cfae2ce6e3963293e0213924d619f981d4",
+    "tree_api": "https://api.github.com/repos/QuantLet/onchain-insights/git/trees/1de905cfae2ce6e3963293e0213924d619f981d4?recursive=1",
+    "tree_truncated": false,
+    "tree_entries": 2454,
+    "entries": [
+      [
+        "4. Stablecoin liquidity ownership/curve_3pool_hourly.parquet",
+        7133178,
+        "84857cb856eb94398b8e7dedb0f64cea976c855"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_pool_state_full.parquet",
+        1288231,
+        "31dbbf9f700a29d65481edfdece4d695036ff70a"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_liquidity_full.parquet",
+        29208567,
+        "af1c2aa6d65049bf0ad394718cee54015cca5e41"
+      ],
+      [
+        "5. Functional PCA analysis of the liquidity curve/hourly_liquidity_pricecentered_full.parquet",
+        29781325,
+        "fe69743168f8aedc0cff919271f2ebbd9df6fd0e"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_positions_full.parquet",
+        48107252,
+        "2ad2c9c76ef4c86ebae5c740165b9fdf9bd1571c"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_non_nfpm_mint_burn_events_full.parquet",
+        3529455,
+        "ef0f2a704429fdff2f595db9e45a23b6e9ea9c83"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/USDC_USDT_hourly_metrics.parquet",
+        10272611,
+        "6c11b2df05c52f116455cf6a673a0bcfa1d77a21"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/3CRV_lpevents.parquet",
+        73125215,
+        "d981c1c95e10d10fe9849f01376dde935763a954"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_blocks.parquet",
+        6203526,
+        "8a687bfc2345f11f1b27337d909bacc74ace1db2"
+      ]
+    ],
+    "hash_note": "Tree blob IDs are Git SHA-1 object IDs, not SHA-256 digests of downloaded bytes. No QuantLet parquet payloads downloaded yet."
+  },
+  "huggingface": {
+    "repository": "https://huggingface.co/datasets/ExponentialScience/svb-stablecoins-hourly-tick-liquidity",
+    "revision": "adc7b817b19410a7b83c964247d8f81c54580bd0",
+    "metadata_api": "https://huggingface.co/api/datasets/ExponentialScience/svb-stablecoins-hourly-tick-liquidity",
+    "license": "CC-BY-4.0",
+    "data_file": "tick_liquidity_hourly.parquet",
+    "bytes": 70644015,
+    "rows": 10827997,
+    "snapshots": 769,
+    "pools": 220,
+    "coverage_utc": "2023-02-28T00:00:00Z through 2023-04-01T00:00:00Z",
+    "source_claim": "one Ethereum block per hour; last block at or before each hour",
+    "lfs_sha256": "7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f",
+    "sha256_local": null,
+    "local_payload_status": "not downloaded at inventory stage",
+    "pool_catalog_file": "pools.csv",
+    "pool_catalog_bytes": 23760,
+    "pool_catalog_sha256": "7e0d4b5a8a68b03c8ba158528ca7a05abbb8ef783319d07be61e678819eb6b6a",
+    "pool_catalog_rows": 220,
+    "target_usdc_usdt_pools": [
+      {
+        "address": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+        "fee_tier": 100,
+        "in_did_sample": false,
+        "reason": "estimation_excluded_usdc_usdt",
+        "decimals": [
+          6,
+          6
+        ]
+      },
+      {
+        "address": "0x7858e59e0c01ea06df3af3d20ac7b0003275d4bf",
+        "fee_tier": 500,
+        "in_did_sample": false,
+        "reason": "estimation_excluded_usdc_usdt",
+        "decimals": [
+          6,
+          6
+        ]
+      }
+    ]
+  },
+  "gate_observations": [
+    "The Hugging Face release is a single 33-day hourly historical window, not a long continuous sample; it cannot alone supply 30 independent events/groups or test general economic profitability.",
+    "The tick data may support retrospective hourly depth reconstruction, but it is not minute-level or transaction-level execution evidence.",
+    "The HF pool catalog identifies two USDC/USDT pools, but excludes both from the paper's DiD estimation sample. This requires separate treatment and is not validation evidence.",
+    "The dataset README attributes raw tick lists to the Uniswap v3 subgraph and pool state to public archive nodes; no event-by-event Mint/Burn accounting is included in this HF file.",
+    "QuantLet metadata confirms the requested hourly Parquet sources exist at the pinned commit; source coverage and raw-byte SHA-256 remain to be verified from the files."
+  ]
+}
