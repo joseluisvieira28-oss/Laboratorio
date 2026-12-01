@@ -1,0 +1,38 @@
+{
+  "receipt_id": "usde_cross_venue_minima_audit_001",
+  "window_utc": "2025-10-10T20:00:00Z/2025-10-10T23:00:00Z",
+  "venue_minima": [
+    {
+      "venue": "Binance Spot USDE/USDT",
+      "min_price": "0.6500",
+      "time_utc": "2025-10-10T21:54:24.242962Z",
+      "verification": "raw monthly aggTrades archive previously downloaded, checksum-verified and analyzed; not downloaded again this checkpoint",
+      "size_USDe": "55726"
+    },
+    {
+      "venue": "Bybit Spot USDE/USDT",
+      "min_price": "0.9207",
+      "time_utc": "2025-10-10T21:28:20.515Z",
+      "verification": "CryptoHFTData raw hourly trades parquet; two fills of 2.18 USDe each, seller aggressor; remote Drive hash verified"
+    },
+    {
+      "venue": "Kraken USDE/USD",
+      "min_price": "0.9496",
+      "time_utc": "2025-10-10T21:23:00Z",
+      "verification": "GetCryptoAlert 1-minute report only; raw trade export not recovered"
+    },
+    {
+      "venue": "KuCoin USDE/USDT",
+      "min_price": "0.9404",
+      "time_utc": "2025-10-10T22:47:00Z",
+      "verification": "GetCryptoAlert 1-minute report only; raw trade export not recovered"
+    }
+  ],
+  "timing": "Binance raw minimum is 26m03.7s after Bybit HFT minimum; the third-party Kraken control is 31m24.2s before the Binance minimum; KuCoin is 52m35.8s after it. No simultaneous minima.",
+  "limitations": [
+    "Kraken and KuCoin values remain independent one-minute reports, not raw-data-verified in this run.",
+    "Minima are trades/1-minute lows, not synchronized best bid/ask or depth.",
+    "No CEX deposit/withdraw availability or account eligibility recovered.",
+    "No cross-venue simulated fill or net PnL."
+  ]
+}
