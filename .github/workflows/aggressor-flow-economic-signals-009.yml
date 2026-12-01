@@ -1,0 +1,42 @@
+name: Aggressor Flow 009 Economic Signal Reconstruction
+on:
+  pull_request:
+    paths:
+      - 'research/aggressor_flow_diamante_007/signal_reconstruction_009.py'
+      - '.github/workflows/aggressor-flow-economic-signals-009.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Parquet reader
+        run: python -m pip install --disable-pip-version-check 'pyarrow>=15,<30'
+      - name: Restore corrected 654-cluster manifest from run 46587006422
+        uses: actions/download-artifact@v4
+        with:
+          name: aggressor-flow-008-census-manifests
+          github-token: ${{ github.token }}
+          repository: joseluisvieira28-oss/Laboratorio
+          run-id: 46587006422
+          path: /tmp/af008-manifests
+      - name: Install manifest and initialize resumable checkpoints
+        run: |
+          cp /tmp/af008-manifests/episode_census_receipt.json research/aggressor_flow_diamante_007/episode_census_receipt.json
+          mkdir -p research/aggressor_flow_diamante_007/checkpoints_009
+      - name: Read only event-window Parquet row groups by HTTP Range
+        run: python research/aggressor_flow_diamante_007/signal_reconstruction_009.py
+      - name: Persist per-date checkpoints and signal funnel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aggressor-flow-009-signal-checkpoints
+          path: research/aggressor_flow_diamante_007/checkpoints_009/
+          if-no-files-found: warn
+          retention-days: 90
