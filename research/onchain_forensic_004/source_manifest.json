@@ -1,0 +1,283 @@
+{
+  "investigation": "ONCHAIN-FORENSIC-DIAMANTE-004",
+  "retrieval_date_utc": "2026-12-01",
+  "branch": "research/onchain-forensic-diamante-004",
+  "reference_commit": "cf478c38f16214507900af42dd137fdab6d1226c",
+  "quantlet": {
+    "repository": "https://github.com/QuantLet/onchain-insights",
+    "commit": "1de905cfae2ce6e3963293e0213924d619f981d4",
+    "tree_api": "https://api.github.com/repos/QuantLet/onchain-insights/git/trees/1de905cfae2ce6e3963293e0213924d619f981d4?recursive=1",
+    "tree_truncated": false,
+    "tree_entries": 2454,
+    "entries": [
+      [
+        "4. Stablecoin liquidity ownership/curve_3pool_hourly.parquet",
+        7133178,
+        "84857cb856eb94398b8e7ded0b7f64cea976c855"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_pool_state_full.parquet",
+        1288231,
+        "31dbbf9f700a29d65481edfdece4d695036ff70a"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_liquidity_full.parquet",
+        29208567,
+        "af1c2aa6d65049bf0ad394718cee54015cca5e41"
+      ],
+      [
+        "5. Functional PCA analysis of the liquidity curve/hourly_liquidity_pricecentered_full.parquet",
+        29781325,
+        "fe69743168f8aedc0cff919271f2ebbd9df6fd0e"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_positions_full.parquet",
+        48107252,
+        "2ad2c9c76ef4c86ebae5c740165b9fdf9bd1571c"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_non_nfpm_mint_burn_events_full.parquet",
+        3529455,
+        "ef0f2a704429fdff2f595db9e45a23b6e9ea9c83"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/USDC_USDT_hourly_metrics.parquet",
+        10272611,
+        "6c11b2df05c52f116455cf6a673a0bcfa1d77a21"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/3CRV_lpevents.parquet",
+        73125215,
+        "d981c1c95e10d10fe9849f01376dde935763a954"
+      ],
+      [
+        "4. Stablecoin liquidity ownership/hourly_blocks.parquet",
+        6203526,
+        "8a687bfc2345f11f1b27337d909bacc74ace1db2"
+      ]
+    ],
+    "hash_note": "Git tree blob IDs are SHA-1 object IDs; downloaded-file SHA-256 values are recorded per raw payload. All listed payloads were downloaded, hashed and uploaded to Drive; re-fetch receipts exist.",
+    "raw_payloads": [
+      {
+        "path": "4. Stablecoin liquidity ownership/curve_3pool_hourly.parquet",
+        "bytes": 7133178,
+        "sha256": "47029b5b21c229fd53a74f071f64a31d769779658500a820584a4d8595afea86",
+        "drive_id": "1vdjFqXWLD16vPzqEXrcMnoSGSJQrqz6U"
+      },
+      {
+        "path": "4. Stablecoin liquidity ownership/3CRV_lpevents.parquet",
+        "bytes": 73125215,
+        "sha256": "754ffa3bef67adc87567c6c7821b239ef011c77fd3c99989fdb118ee61c53628",
+        "drive_id": "1irUVKcRRZuZ2wJcb7KQq3Q-o3NV2bG56"
+      },
+      {
+        "path": "4. Stablecoin liquidity ownership/USDC_USDT_hourly_metrics.parquet",
+        "bytes": 10272611,
+        "sha256": "27caf0b6e2929c533213a6e2460a67c747ace5b2df0054e773e146c42c786717",
+        "drive_id": "1g5aReMP9zTZVRBbbOKhTBr_BwYOkwqCU"
+      },
+      {
+        "path": "4. Stablecoin liquidity ownership/hourly_blocks.parquet",
+        "bytes": 6203526,
+        "sha256": "ad4da16c31680f94b4ee7b14b61470ffb10d32745f82ca1035a6e909be60660c",
+        "drive_id": "1Fv5NL_CMqIJadZhSbH0Hr8POdivljZT4"
+      }
+    ]
+  },
+  "huggingface": {
+    "repository": "https://huggingface.co/datasets/ExponentialScience/svb-stablecoins-hourly-tick-liquidity",
+    "revision": "adc7b817b19410a7b83c964247d8f81c54580bd0",
+    "metadata_api": "https://huggingface.co/api/datasets/ExponentialScience/svb-stablecoins-hourly-tick-liquidity",
+    "license": "CC-BY-4.0",
+    "data_file": "tick_liquidity_hourly.parquet",
+    "bytes": 70644015,
+    "rows": 10827997,
+    "snapshots": 769,
+    "pools": 220,
+    "coverage_utc": "2023-02-28T00:00:00Z through 2023-04-01T00:00:00Z",
+    "source_claim": "one Ethereum block per hour; last block at or before each hour",
+    "lfs_sha256": "7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f",
+    "sha256_local": "7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f",
+    "local_payload_status": "downloaded_and_sha256_verified; uploaded_to_drive; remote_fetch_returns_file_reference",
+    "pool_catalog_file": "pools.csv",
+    "pool_catalog_bytes": 23760,
+    "pool_catalog_sha256": "7e0d4b5a8a68b03c8ba158528ca7a05abbb8ef783319d07be61e678819eb6b6a",
+    "pool_catalog_rows": 220,
+    "target_usdc_usdt_pools": [
+      {
+        "address": "0x3416cf6c708da44db2624d63ea0aaef7113527c6",
+        "fee_tier": 100,
+        "in_did_sample": false,
+        "reason": "estimation_excluded_usdc_usdt",
+        "decimals": [
+          6,
+          6
+        ]
+      },
+      {
+        "address": "0x7858e59e0c01ea06df3af3d20ac7b0003275d4bf",
+        "fee_tier": 500,
+        "in_did_sample": false,
+        "reason": "estimation_excluded_usdc_usdt",
+        "decimals": [
+          6,
+          6
+        ]
+      }
+    ],
+    "drive_file_id": "1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN",
+    "drive_url": "https://drive.google.com/file/d/1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN/view?usp=drivesdk",
+    "raw_payload_status": {
+      "sha256": "7132307bebad20a694e0cbb6a96cd9eae54871f668b69c6efaa8c3cec0e9575f",
+      "drive_file_id": "1J9GavGrCZk0ie56wzwuLpnA7kY7vvOFN"
+    }
+  },
+  "gate_observations": [
+    "The Hugging Face release is a single 33-day hourly historical window, not a long continuous sample; it cannot alone supply 30 independent events/groups or test general economic profitability.",
+    "The tick data may support retrospective hourly depth reconstruction, but it is not minute-level or transaction-level execution evidence.",
+    "The HF pool catalog identifies two USDC/USDT pools, but excludes both from the paper's DiD estimation sample. This requires separate treatment and is not validation evidence.",
+    "The dataset README attributes raw tick lists to the Uniswap v3 subgraph and pool state to public archive nodes; no event-by-event Mint/Burn accounting is included in this HF file.",
+    "QuantLet metadata confirms the requested hourly Parquet sources exist at the pinned commit; source coverage and raw-byte SHA-256 remain to be verified from the files."
+  ],
+  "binance_usdeusdt_aggtrades_2025_10": {
+    "source": "https://data.binance.vision/data/spot/monthly/aggTrades/USDEUSDT/USDEUSDT-aggTrades-2025-10.zip",
+    "bytes": 4105806,
+    "sha256": "0fd1fd5d10524d545ab08a81e05243b73f5bc274e9746bfbdd97f3e2cb96149c",
+    "upstream_checksum_matches": true,
+    "drive_file_id": "1NE-Dz278zL6N3KNI_9GA2opNQIJjnsFW",
+    "checksum_drive_file_id": "1TlWfr2FqKIstu2qPaR9fjqfzLGeBw2J0",
+    "window_trade_rows": 81055,
+    "window_min_print_utc": "2025-10-10T21:54:24.242962Z",
+    "window_min_price_usdt": 0.65
+  },
+  "checkpoint_drive_files": [
+    {
+      "name": "CHECKPOINT-003.md",
+      "drive_id": "1g9X8k8ScTcucwVd1JxPYFU0nlSu0S9It"
+    },
+    {
+      "name": "CHECKPOINT-004.md",
+      "drive_id": "1e0UsuDgjxe-vllV7R88qFt4p-3UoE2tp"
+    },
+    {
+      "name": "CHECKPOINT-005.md",
+      "drive_id": "1VDQuTu-r9ZeTgQqjVUtfTXbGHhIieleO"
+    }
+  ],
+  "cryptohftdata_window": {
+    "api": "https://api.cryptohftdata.com/v1",
+    "docs": [
+      "https://www.cryptohftdata.com/docs/rest-symbols",
+      "https://www.cryptohftdata.com/docs/rest-orderbook",
+      "https://www.cryptohftdata.com/docs/rest-trades",
+      "https://www.cryptohftdata.com/docs/data-gaps-and-corrections",
+      "https://www.cryptohftdata.com/terms"
+    ],
+    "symbol_discovery": {
+      "bybit_spot": [
+        "trades",
+        "orderbook"
+      ],
+      "binance_spot": [
+        "trades",
+        "orderbook"
+      ],
+      "USDEUSDT": true,
+      "http": 200
+    },
+    "window_utc": "2025-10-10T20:00:00Z/23:00:00Z",
+    "available_private_raw_files": [
+      {
+        "exchange": "bybit_spot",
+        "hour": "2025-10-10T21:00:00Z",
+        "type": "trades",
+        "bytes": 87170,
+        "sha256_compressed": "86cd55b743e2ef3f94526aa8d4cc16bec65b425ecfa6e59fdf9fb18e57a7f857",
+        "drive_id": "1mN0diWGgpqI-vMo-DvlzEv_FRxCI5FAA",
+        "remote_sha_match": true
+      },
+      {
+        "exchange": "bybit_spot",
+        "hour": "2025-10-10T21:00:00Z",
+        "type": "orderbook",
+        "bytes": 1075701,
+        "sha256_compressed": "6bfed45835daafb9f40e1e4ca9c0ee7c3608b7c34e2425ed354bf57572c931a7",
+        "drive_id": "1O8V-bsImjJXWdmC92wDgFvVZJ84LP_78",
+        "remote_sha_match": true
+      }
+    ],
+    "missing_file_count_404": 10,
+    "coverage_receipt": "research/onchain_forensic_004/receipts/cryptohftdata_window_gate_001.json",
+    "derived": {
+      "result_path": "research/onchain_forensic_004/results/cryptohft_bybit_hour_summary_001.json",
+      "result_sha256": "784548bb26a824702787cbc0a10f9a412df11b00b2bfc63e8495c536ad74aa67",
+      "result_drive_id": "1vrKst7uliVUt0mcvQwaPv4l2fYn4EB6F",
+      "script_path": "research/onchain_forensic_004/scripts/cryptohft_bybit_hour_summary.py",
+      "script_sha256": "8c93c5bc165f5cc4b43488b9e8185c5763947062bda5e1aaa5ebcdd70d96a8b7",
+      "script_drive_id": "16-LvNhpd5rnd78CyLwXP2im_ASz1-UWl"
+    },
+    "license": "Internal research only; raw redistribution prohibited. Raw files remain in private Drive.",
+    "book_replay": "UNSEEDED_AND_NOT_VALIDATED: no snapshot/reset rows; previous-hour files return 404; Bybit REST snapshot correction is under review.",
+    "no_republish_raw": true
+  },
+  "curve_o01_individual_replay": {
+    "status": "completed_read_only_individual_calls",
+    "script": {
+      "path": "research/onchain_forensic_004/scripts/curve_o01_individual_replay.py",
+      "sha256": "b7662452a4fa7f397d88f68bd2eb4e846d1604590e15010f031d6b4dd9eb7b6d",
+      "drive_id": "1XX-Clogg5wJQmAqqdg4SGXlT9VFe3eY-"
+    },
+    "raw_calls": {
+      "private_drive_id": "1jM_-dyDUcTKIab_cFJWWiuo-QtqZaLL8",
+      "sha256": "0b07a31a93b2a330009cc788fb86778f80658c37e449f1d9e6db1c86512ecd84",
+      "bytes": 57060
+    },
+    "private_full_result": {
+      "drive_id": "1JcUrkcYbkRPkvy_Rul6VKhuQYCRwnJ1K",
+      "sha256": "9df47d2441fe261e4597fb2088e5a2720714bf0cd8d444b0be1389440aba262c"
+    },
+    "public_derived_result": {
+      "path": "research/onchain_forensic_004/results/o01_individual_quote_results_001.json",
+      "summary_sha256": "54a3d820c226dd2adcdb38dd6d739136b209fb9684acb2e505c6ea5391bcee35"
+    },
+    "receipt": "research/onchain_forensic_004/receipts/curve_o01_individual_rpc_001.json",
+    "verdict": "INCONCLUSIVE_NOT_PROMOTABLE: one historical event, quotes not fills, no repeatability or independent/OOS sample."
+  },
+  "dune_usde_public_snapshot": {
+    "source": "https://dune.com/queries/9163795",
+    "observed_result_time": "2026-11-20T17:05:00Z",
+    "path": "research/onchain_forensic_004/results/dune_usde_public_query_snapshot_001.json",
+    "query_id": 9163795,
+    "result_rows_USDe": 780,
+    "contract_pool_verified": false,
+    "route_dedup": false,
+    "executable_depth": false,
+    "verdict": "diagnostic only; source blocked for transaction reconstruction",
+    "sha256": "a4785958751844c71c3443e9e9edf42c77b4020ba54cb8449a13a26b2cde7b5a",
+    "drive_id": "1SVKNzje2AYOQnllrWoAuF7IvPxmXMiRB"
+  },
+  "ethena_redemption_reconciliation": {
+    "path": "research/onchain_forensic_004/results/ethena_redemption_reconciliation_001.json",
+    "drive_id": "1cw6pCLWi-PdtWJUcYEMqjfrYCE3yuwpF",
+    "github_sha": "1d610a6ccfcef0dadb0cc65eecb9b68eb6136529",
+    "github_path": "research/onchain_forensic_004/results/ethena_redemption_reconciliation_001.json"
+  },
+  "f02_f03_source_gate": {
+    "path": "research/onchain_forensic_004/F02_F03_SOURCE_GATE_002.md",
+    "sha256": "8d56cf6d7f1c158155489b92cd5b181cca9a83040847f340db4a6fe82cf92999",
+    "drive_id": "1pm-BnaqwcSuw5fjb98uHsq4vI675qJ9n",
+    "verdict": "USDe retail direct redemption unavailable by permissioning; DEX source aggregate not reconstructive; ERC4626 and F03 untested"
+  },
+  "usde_minima_audit": {
+    "path": "research/onchain_forensic_004/receipts/usde_cross_venue_minima_audit_001.json",
+    "sha256": "aa0a33bb8e9a3d4d83b02ae368a7b1eff30bd7d6f2168d2142c4592c07989027",
+    "drive_id": "1XVGoj1Fcq9CWvsA3q1-ohZnRlqZs5mLH"
+  },
+  "final_closeout": {
+    "path": "research/onchain_forensic_004/ECONOMIC_CLOSEOUT_CHECKPOINT_009.md",
+    "sha256": "fc7653699a2edf3884a5b423e6326ecb4f8c72eebcbf5931a0f6bf4294c45d0b",
+    "drive_id": "1xZl2icwImZM5KG3PUkAs-nuEpwDjFP60",
+    "verdict": "NO-GO overall; O01 one-event and non-promotable; F02-D infeasible on current evidence; specific ERC4626/F03 inconclusive",
+    "github_blob_sha": "94dc8747ccd6dc1006e0290df3853e12abd67cf9"
+  }
+}

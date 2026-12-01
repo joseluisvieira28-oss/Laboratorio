@@ -1,0 +1,98 @@
+{
+  "source": "CryptoHFTData public REST API",
+  "exchange": "bybit_spot",
+  "symbol": "USDEUSDT",
+  "utc_hour": "2025-10-10T21:00:00Z/22:00:00Z",
+  "private_file_hashes_sha256": {
+    "trades_compressed_zstd": "86cd55b743e2ef3f94526aa8d4cc16bec65b425ecfa6e59fdf9fb18e57a7f857",
+    "trades_decompressed_parquet": "b61a3f611c8cb05b7d5d034014d2cbcf4f7c365a3a766bd4b3ec2096908a1f60",
+    "orderbook_compressed_zstd": "6bfed45835daafb9f40e1e4ca9c0ee7c3608b7c34e2425ed354bf57572c931a7",
+    "orderbook_decompressed_parquet": "63a0f049a84c6cadd4588d910ad791ec233ef6dc0a676414b7ba0d87dcfb69be"
+  },
+  "trade_summary": {
+    "rows": 4747,
+    "first_trade_utc": "2025-10-10T21:00:01.361000+00:00",
+    "last_trade_utc": "2025-10-10T21:59:56.335000+00:00",
+    "unique_trade_ids": 4747,
+    "duplicate_trade_id_rows": 0,
+    "trade_id_decreases_in_published_order": 0,
+    "trade_time_regressions_in_published_order": 0,
+    "base_volume_usde": 13103657.7,
+    "quote_notional_usdt": 12984929.209526,
+    "minimum_print": {
+      "price_usdt": 0.9207,
+      "time_utc": "2025-10-10T21:28:20.515000+00:00",
+      "rows_at_min": 2,
+      "quantity_per_print_range_usde": [
+        2.18,
+        2.18
+      ],
+      "total_usde_at_min": 4.36,
+      "side": "seller_aggressor"
+    },
+    "prints_le_0_95": 162,
+    "volume_le_0_95_usde": 124354.25,
+    "notional_le_0_95_usdt": 117015.662483,
+    "prints_le_0_99": 1520,
+    "volume_le_0_99_usde": 4223703.89,
+    "minimum_print_minute_utc": "2025-10-10T21:28:00+00:00",
+    "minute_low": 0.9207,
+    "minute_high": 0.9607,
+    "minute_volume_usde": 41002.71,
+    "receive_minus_trade_latency_ms_p50": 85.362060546875,
+    "p95": 87.218505859375,
+    "p99": 98.602783203125
+  },
+  "orderbook_integrity": {
+    "rows": 94062,
+    "event_type_counts": {
+      "update": 94062
+    },
+    "side_counts": {
+      "bid": 52368,
+      "ask": 41694
+    },
+    "first_event_utc": "2025-10-10T21:00:00.030000+00:00",
+    "last_event_utc": "2025-10-10T21:59:59.870000+00:00",
+    "received_time_regressions_in_parquet_order": 6935,
+    "event_time_regressions_in_parquet_order": 6064,
+    "distinct_message_keys": 31322,
+    "final_update_id_decreases_in_parquet_message_order": 8436,
+    "last_update_id_decreases_in_parquet_message_order": 3,
+    "snapshot_rows": 0,
+    "reset_rows": 0,
+    "replay_status": "UNSEEDED_AND_NOT_VALIDATED",
+    "why": [
+      "This hour contains only update rows and no snapshot/reset, so complete bid/ask books cannot be reconstructed from this file alone.",
+      "The previous hour files (20 UTC) were not published (HTTP 404); no prior orderbook state exists to seed replay.",
+      "CryptoHFTData lists a Bybit/bybit_spot historical REST depth snapshot/update-ID mismatch and marks removal of affected snapshots Under review.",
+      "Published message order contains timestamp regressions and many final_update_id decreases; do not infer continuity from event_time sorting."
+    ]
+  },
+  "coverage_probe_utc_20_to_23": {
+    "available_files": [
+      "bybit_spot/2025-10-10/21/USDEUSDT_trades.parquet",
+      "bybit_spot/2025-10-10/21/USDEUSDT_orderbook.parquet"
+    ],
+    "http_404_files": [
+      "bybit_spot/2025-10-10/20/USDEUSDT_trades.parquet",
+      "bybit_spot/2025-10-10/20/USDEUSDT_orderbook.parquet",
+      "bybit_spot/2025-10-10/22/USDEUSDT_trades.parquet",
+      "bybit_spot/2025-10-10/22/USDEUSDT_orderbook.parquet",
+      "binance_spot/2025-10-10/20/USDEUSDT_trades.parquet",
+      "binance_spot/2025-10-10/20/USDEUSDT_orderbook.parquet",
+      "binance_spot/2025-10-10/21/USDEUSDT_trades.parquet",
+      "binance_spot/2025-10-10/21/USDEUSDT_orderbook.parquet",
+      "binance_spot/2025-10-10/22/USDEUSDT_trades.parquet",
+      "binance_spot/2025-10-10/22/USDEUSDT_orderbook.parquet"
+    ]
+  },
+  "economic_gate": {
+    "synchronized_cross_venue_books": false,
+    "depth_consumption_simulation_valid": false,
+    "net_pnl_computed": false,
+    "decision": "NO EXECUTABLE ARBITRAGE PROVEN"
+  },
+  "non_reconstructive": true,
+  "raw_data_is_private": true
+}

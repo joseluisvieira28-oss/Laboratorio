@@ -1,0 +1,79 @@
+{
+  "source": "https://dune.com/queries/9163795",
+  "observed_via": "public query results table in Dune page; result snapshot label: 20 Nov 2026, 17:05",
+  "query_title": "Depeg depth buckets: USDT May 2022, USDC SVB Mar 2023, stETH Jun 2022, USDe Oct 2025 (Ethereum DEX)",
+  "event_window_utc": "2025-10-10 20:30 through 2025-10-11 02:00",
+  "USDe_bucket_rows": [
+    {
+      "bucket": "0 <50bp",
+      "rows": 764,
+      "senders": 136,
+      "USDe_bought": "194942682.36338297",
+      "edge_vs_par": "207136.35352888977",
+      "first": "2025-10-10 20:40:35",
+      "last": "2025-10-11 01:59:59",
+      "min_px": "0.9950406926639478"
+    },
+    {
+      "bucket": "1 50-100bp",
+      "rows": 12,
+      "senders": 8,
+      "USDe_bought": "1910590.446097368",
+      "edge_vs_par": "12117.916477367733",
+      "first": "2025-10-10 22:44:47",
+      "last": "2025-10-10 23:11:59",
+      "min_px": "0.9902851536939268"
+    },
+    {
+      "bucket": "2 100-300bp",
+      "rows": 1,
+      "senders": 1,
+      "USDe_bought": "1347633.593540545",
+      "edge_vs_par": "16615.467793544973",
+      "first": "2025-10-10 22:43:35",
+      "last": "2025-10-10 22:43:35",
+      "min_px": "0.9876706340112135"
+    },
+    {
+      "bucket": "3 300-500bp",
+      "rows": 1,
+      "senders": 1,
+      "USDe_bought": "9889.042551146516",
+      "edge_vs_par": "346.39981814651617",
+      "first": "2025-10-10 22:25:59",
+      "last": "2025-10-10 22:25:59",
+      "min_px": "0.9649713492125327"
+    },
+    {
+      "bucket": "4 500-1000bp",
+      "rows": 0,
+      "senders": 0,
+      "USDe_bought": "0",
+      "edge_vs_par": "0",
+      "first": null,
+      "last": null,
+      "min_px": null
+    },
+    {
+      "bucket": "5 >1000bp",
+      "rows": 2,
+      "senders": 2,
+      "USDe_bought": "70095.72379951802",
+      "edge_vs_par": "16434.263337518012",
+      "first": "2025-10-10 21:42:35",
+      "last": "2025-10-10 21:42:59",
+      "min_px": "0.7441550448183428"
+    }
+  ],
+  "interpretation": "These are query result rows for dex.trades joined by token symbols. Rows are executed activity, not resting liquidity or executable depth. The query does not select token contract addresses, pool addresses, transaction hashes or route identifiers; route-hop deduplication and contract verification are therefore not demonstrated. Do not treat aggregate bought amount or edge_vs_par as a strategy PnL.",
+  "totals_caveat": "780 listed USDe rows across buckets are route/pool-level source rows, not proven unique user swaps. Sender counts overlap across buckets and should not be summed into unique participants.",
+  "query_logic_issues": [
+    "Uses token_bought_symbol='USDe' and token_sold_symbol IN ('USDC','USDT','DAI') rather than verified token addresses.",
+    "One row per Dune dex.trades record; aggregator multi-hop paths and duplicate transaction route components are not deduplicated.",
+    "Price is sold_amount/bought_amount for each row; stablecoin quote asset values are assumed at par.",
+    "The sum amt*greatest(1-px,0) is a gross par-discount statistic on executed rows, not remaining liquidity or net recoverable value.",
+    "Query covers Ethereum only; major aggregate may omit Plasma and other chains mentioned in the governance report.",
+    "No raw transaction rows or identifiers are available in the public page snapshot; running a corrected address/pool query requires Dune login/account, unavailable without authorization; no signup/payment attempted."
+  ],
+  "verdict": "DEX source diagnostic only; address/pool verification, deduplicated trade reconstruction and executable depth remain SOURCE_BLOCKED."
+}

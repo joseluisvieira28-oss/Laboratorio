@@ -1,0 +1,39 @@
+{
+  "receipt_id": "curve_o01_individual_rpc_001",
+  "captured_utc": "2026-12-01",
+  "rpc": "https://eth.drpc.org",
+  "method": "22 individual JSON-RPC calls (2 block headers + 20 eth_call)",
+  "purpose": "Frozen O01 Curve 3pool round-trip historical quote at five capital sizes and two directions; read-only",
+  "frozen_signal_utc": "2023-03-11T07:00:00Z",
+  "entry_utc": "2023-03-11T08:00:00Z",
+  "exit_utc": "2023-03-12T08:00:00Z",
+  "status": "22/22 HTTP 200; completed",
+  "canonical_parent_hash_check": "Execution block parent hashes match frozen hourly snapshot blocks.",
+  "latency_ms": {
+    "p50": 3982.93,
+    "p95_nearest_rank": 5949.65,
+    "max": 6518.38
+  },
+  "raw_calls": {
+    "drive_id": "1jM_-dyDUcTKIab_cFJWWiuo-QtqZaLL8",
+    "sha256": "0b07a31a93b2a330009cc788fb86778f80658c37e449f1d9e6db1c86512ecd84",
+    "bytes": 57060
+  },
+  "private_full_result": {
+    "drive_id": "1JcUrkcYbkRPkvy_Rul6VKhuQYCRwnJ1K",
+    "sha256": "9df47d2441fe261e4597fb2088e5a2720714bf0cd8d444b0be1389440aba262c"
+  },
+  "script": {
+    "path": "research/onchain_forensic_004/scripts/curve_o01_individual_replay.py",
+    "drive_id": "1XX-Clogg5wJQmAqqdg4SGXlT9VFe3eY-",
+    "sha256": "b7662452a4fa7f397d88f68bd2eb4e846d1604590e15010f031d6b4dd9eb7b6d"
+  },
+  "public_derived_result": "research/onchain_forensic_004/results/o01_individual_quote_results_001.json",
+  "decision": "INCONCLUSIVE_NOT_PROMOTABLE: one historical event, quotes not fills, no repeatability or independent/OOS sample.",
+  "limitations": [
+    "Historical get_dy is not a fill.",
+    "Gas and friction are modeled.",
+    "CHF translation uses ECB prior-day CHF/USD and stablecoin parity.",
+    "No execution transaction, inventory proof, holdout or event independence."
+  ]
+}
