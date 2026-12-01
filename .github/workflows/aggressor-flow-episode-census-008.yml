@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'research/aggressor_flow_diamante_007/episode_census.py'
+      - 'research/aggressor_flow_diamante_007/episode_census_008_reference.py'
       - '.github/workflows/aggressor-flow-episode-census-008.yml'
 
 permissions:
@@ -12,7 +13,7 @@ permissions:
 jobs:
   census:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,6 +21,20 @@ jobs:
           python-version: '3.12'
       - name: Install public data readers
         run: python -m pip install --disable-pip-version-check 'pyarrow>=15,<30' 'numpy>=1.26,<3' 'sortedcontainers>=2.4,<3'
-      - name: Verify bounded liquidation source and count frozen episodes
+      - name: Reproduce original 654-cluster receipt
+        working-directory: research/aggressor_flow_diamante_007
+        run: |
+          python episode_census_008_reference.py
+          mv episode_census_receipt.json episode_census_008_reference_receipt.json
+      - name: Re-run corrected causal census
         working-directory: research/aggressor_flow_diamante_007
         run: python episode_census.py
+      - name: Persist reference and corrected manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: aggressor-flow-008-census-manifests
+          path: |
+            research/aggressor_flow_diamante_007/episode_census_008_reference_receipt.json
+            research/aggressor_flow_diamante_007/episode_census_receipt.json
+          if-no-files-found: error
+          retention-days: 90
