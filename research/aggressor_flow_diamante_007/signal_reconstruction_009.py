@@ -24,8 +24,9 @@ TIMEOUT=45
 USER_AGENT='AGGRESSOR-FLOW-DIAMANTE-009-read-only/1.0'
 COLS=['timestamp','coin','side','direction','price','size','crossed','is_liquidation','liquidation_method','trade_id','tx_hash']
 
-class RangeFile:
- def __init__(self,url,size,limit): self.url=url;self.size=size;self.pos=0;self.limit=limit;self.n=0;self.receipts=[]
+class RangeFile(io.RawIOBase):
+ def __init__(self,url,size,limit):
+  super().__init__();self.url=url;self.size=size;self.pos=0;self.limit=limit;self.n=0;self.receipts=[]
  def readable(self): return True
  def seekable(self): return True
  def tell(self): return self.pos
@@ -160,6 +161,8 @@ def main():
   x=json.loads(f.read_text())
   for s in x.get('signals',[]):
    z=sums[s['asset']];z['asset_event_rows']+=1;z['exhaustion']+=int(s['exhaustion_ge50']);z['cvd']+=int(s['cvd_2of3_and_no_new_low']);z['open_long']+=int(bool(s['open_long_pair']));z['preprice_p03']+=int(s['eligible_p03_preprice']);z['exhaustion_cvd']+=int(s['exhaustion_ge50'] and s['cvd_2of3_and_no_new_low']);z['exhaustion_openlong']+=int(s['exhaustion_ge50'] and bool(s['open_long_pair']))
- receipt={'revision':REV,'manifest_clusters':len(m['clusters']),'date_batches_requested':len(dates),'date_checkpoints_present':len(list(OUT.glob('fills_*.json'))),'bytes_total_range':total['bytes'],'signal_funnel_preprice':{k:dict(v) for k,v in sums.items()},'price_confirmation':'not evaluated','L2':'not read','PnL':'not calculated','status':'SIGNAL_SOURCE_BATCH_COMPLETE' if len(list(OUT.glob('fills_*.json')))>=len(dates) else 'INSUFFICIENT_EVIDENCE'}
+ errors=[json.loads(f.read_text()) for f in OUT.glob('fills_*.json') if json.loads(f.read_text()).get('status')=='ERROR']
+ receipt={'revision':REV,'manifest_clusters':len(m['clusters']),'date_batches_requested':len(dates),'date_checkpoints_present':sum(1 for f in OUT.glob('fills_*.json') if json.loads(f.read_text()).get('status')=='OK'),'bytes_total_range':total['bytes'],'signal_funnel_preprice':{k:dict(v) for k,v in sums.items()},'price_confirmation':'not evaluated','L2':'not read','PnL':'not calculated','errors':errors,'status':'SIGNAL_SOURCE_BATCH_COMPLETE' if not errors and sum(1 for f in OUT.glob('fills_*.json') if json.loads(f.read_text()).get('status')=='OK')>=len(dates) else 'INSUFFICIENT_EVIDENCE'}
  (OUT/'signal_summary.json').write_text(json.dumps(receipt,indent=2,sort_keys=True));print('SIGNAL_SUMMARY',json.dumps(receipt,sort_keys=True))
+ if errors:sys.exit(2)
 if __name__=='__main__': main()
