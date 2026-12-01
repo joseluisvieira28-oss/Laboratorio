@@ -52,3 +52,13 @@ F01-A/D removal principal and migration reconciliation, tick-depth/full block-ti
 - **No complete L2 replay, simulated executable depth, capital-size fill, or PnL was computed.** The independent trade tape verifies the Bybit print; it cannot support a 100–5,000 CHF execution simulation.
 - Reproducible non-reconstructive result and script: `results/cryptohft_bybit_hour_summary_001.json`, `scripts/cryptohft_bybit_hour_summary.py`; receipt `receipts/cryptohftdata_window_gate_001.json`; manifest includes hashes and Drive refs. No raw market data is in public GitHub.
 - No previous verdict changed: old F01/O04 diagnostic remains NO-EDGE for that rule; USDe cross-venue arbitrage remains unproven. Next authorized work: individual Curve O01 RPC reads and remaining F02/F03/DEX source gates, marking data holes explicitly.
+
+
+## Checkpoint 007 — O01 Curve individual replay (2026-12-01)
+
+- Replaced the failed batch with 22 individual RPC calls (2 headers, 20 `get_dy` calls); 22/22 returned HTTP 200. Both post-observation block parent hashes matched frozen hourly snapshot blocks. Script committed before querying; raw call ledger and full results are in private Drive, while GitHub contains only a compact derived summary and hashes.
+- Frozen signal 2023-03-11 07:00 UTC; entry 08:00 UTC; exit 2023-03-12 08:00 UTC. At CHF 100/250/500/1,000/5,000, the USDT→USDC→USDT historical quote gave 7.54–7.56% gross under the stable-parity CHF proxy; reverse path approximately −7.07%. These remain state quotes, not fills.
+- Modeled net diagnostics (base/adverse/severe CHF): 100 −58.05/−89.36/−135.36; 250 −46.71/−78.17/−124.62; 500 −27.82/−59.52/−106.72; 1,000 +9.96/−22.24/−70.94; 5,000 +311.56/+275.36/+214.66. Base fee rates at entry/exit quote blocks were 310.403/18.048 gwei. Gas is modeled and 5/20 bp per-side friction is assumed for adverse/severe cases; FX is previous ECB reference day with stable parity.
+- One known event cannot prove causality, repeatability, independent holdout, annual frequency or significance. O01 remains **INCONCLUSIVE / NOT PROMOTABLE**. No trade, wallet, approval or transaction.
+- Artifacts: `scripts/curve_o01_individual_replay.py`; `results/o01_individual_quote_results_001.json`; `receipts/curve_o01_individual_rpc_001.json`. Drive private IDs: script `1XX-Clogg5wJQmAqqdg4SGXlT9VFe3eY-`, full result `1JcUrkcYbkRPkvy_Rul6VKhuQYCRwnJ1K`, raw calls `1jM_-dyDUcTKIab_cFJWWiuo-QtqZaLL8`.
+- Earlier negative verdicts remain. ERC-4626, F03, DEX and redemption-flow reconciliation remain open.
