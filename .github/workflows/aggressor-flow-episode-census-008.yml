@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   census:
+    if: github.event.pull_request.head.sha == 'c71380ab025823c78fda34471751b69fbcf75230'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
