@@ -53,13 +53,14 @@ def quantile95_nearest_rank(values):
 
 
 def main():
-    receipt={"lab":"AGGRESSOR-FLOW-DIAMANTE-008","phase":"LIQUIDATION_EPISODE_CENSUS",
+    receipt={"lab":"AGGRESSOR-FLOW-DIAMANTE-008","phase":"LIQUIDATION_EPISODE_CENSUS_CORRECTED",
       "status":"SOURCE_BLOCKED","revision":REVISION,"license":"cc-by-4.0",
       "no_fills_read":True,"no_orderbooks_read":True,"no_price_outcomes":True,
       "no_pnl":True,"s3_requester_pays":False,"files":[],"filters":{
         "market":"BTC/ETH perps only","forced_side":"long positions liquidated by sells",
         "method":"market only; backstop excluded","rolling_window_minutes":10,
-        "threshold":"nearest-rank 95th percentile of previous 30d 10m windows",
+        "threshold":"strictly greater than nearest-rank 95th percentile of previous 30d 10m windows",
+        "decision_timestamp":"start of minute immediately after the tenth completed 1m bucket; no incomplete minute used",
         "minimum_distinct_addresses":3,"per_asset_cooldown_minutes":COOLDOWN_MIN,
         "cross_asset_cluster_minutes":COOLDOWN_MIN,
         "cluster_rule":"merge all assets/events within 4h from first event; 500 gate counts market episodes, not asset rows","execution_period_start":"2025-12-15 UTC"}}
@@ -133,14 +134,15 @@ def main():
         for j in range(eligible_idx,len(w10)):
             current=float(w10[j]); threshold=float(prior[qidx]); end_i=j+WINDOW_MIN-1
             t_min=start_min+end_i
-            if t_min*60>=int(EXEC_START.timestamp()) and current>0 and current>=threshold:
+            decision_min=t_min+1
+            if decision_min*60>=int(EXEC_START.timestamp()) and current>0 and current>threshold:
                 accounts=set()
                 for k in range(max(0,end_i-WINDOW_MIN+1),end_i+1):accounts.update(minute_users.get(k,()))
                 if len(accounts)>=3:
                     raw_trigger_count+=1
                     if last is None or t_min-last>=COOLDOWN_MIN:
-                        ts=datetime.fromtimestamp(t_min*60,tz=timezone.utc)
-                        events.append({"asset":coin,"time":ts.isoformat(),"minute":t_min,
+                        ts=datetime.fromtimestamp(decision_min*60,tz=timezone.utc)
+                        events.append({"asset":coin,"time":ts.isoformat(),"minute":decision_min,"trigger_window_end_minute":t_min,
                           "forced_sell_usd":round(current,6),"past_30d_q95_usd":round(threshold,6),
                           "distinct_accounts":len(accounts)})
                         last=t_min
@@ -169,7 +171,9 @@ def main():
         receipt["cluster_counts_by_month"][m]=receipt["cluster_counts_by_month"].get(m,0)+1
     receipt["status"]="EPISODE_SAMPLE_PASS" if len(clusters)>=500 and all(events_by_asset[c]["event_count"]>0 for c in raw_rows) else "INSUFFICIENT_EVIDENCE"
     receipt["next_action"]="Proceed with frozen fills, L2 execution, benchmarks and holdout." if receipt["status"]=="EPISODE_SAMPLE_PASS" else "Do not lower the 500-cluster gate; no economic promotion."
-    receipt["cluster_sample"]=[{"first_time":datetime.fromtimestamp(c["first_minute"]*60,tz=timezone.utc).isoformat(),"assets":c["assets"],"event_count":len(c["events"])} for c in clusters[:20]]
+    receipt["clusters"]=[{"cluster_id":f"AF008-{i+1:04d}","first_time":datetime.fromtimestamp(c["first_minute"]*60,tz=timezone.utc).isoformat(),"last_time":datetime.fromtimestamp(c["last_minute"]*60,tz=timezone.utc).isoformat(),"assets":c["assets"],"events":c["events"]} for i,c in enumerate(clusters)]
+    receipt["cluster_sample"]=receipt["clusters"][:20]
+    receipt["input_coverage"]={"grid_start":GRID_START.isoformat(),"grid_end_exclusive":GRID_END.isoformat(),"execution_start":EXEC_START.isoformat(),"monthly_files_present":len(receipt["files"]),"expected_monthly_files":17,"monthly_sha_all_match":receipt.get("monthly_sha_all_match",False)}
     return finish(receipt)
 
 
