@@ -32,3 +32,12 @@ Official Binance monthly USDEUSDT aggTrades October 2025 archive downloaded and 
 F01-A/D removal principal and migration reconciliation, tick-depth/full block-time replay, ERC-4626/Yearn/Morpho historical redemption states, synchronized USDe cross-venue execution, and F03 direct-exposure matrix/control are not yet complete. Five capital sizes, latency grid, 30 independent groups, holdout, multiple-testing correction, operation cost, annual capacity and full CHF net PnL remain unavailable, not zero.
 
 **Checkpoint 005. Overall current verdict: NO-GO for deployment/promotion.** O04 tested proxy: NO-EDGE. O01: INEXEQUÍVEL on evidence gathered. F02: no edge demonstrated; A–C inconclusive, D unproven/infeasible on available evidence, E abstention. F03 and remaining F02: INCONCLUSIVE / NOT TESTED to requested economic gate. No hypothesis merits GO prospectivo or Diamond candidate.
+
+
+## Checkpoint 006 — CryptoHFTData source gate (2026-12-01)
+
+- Official symbol discovery returned HTTP 200 and includes `USDEUSDT` for both `bybit_spot` and `binance_spot`, for both trades and orderbook data types.
+- The exact Bybit 2025-10-10 21:00 UTC sample trade and orderbook file paths returned HTTP 200 with `application/zstd`; published sizes 87,170 and 1,075,701 bytes. Only 1,024 bytes were read as a response probe; the complete files have not yet been downloaded in this gate.
+- CryptoHFTData terms permit internal research and keeping downloaded files, but prohibit public redistribution/republication of raw data. Raw data will be stored only in private Drive; GitHub will contain non-reconstructive metadata, scripts and derived results.
+- Next stage, before any event replay: fetch the requested 20:00–23:00 UTC hourly files for both exchanges and both data types, upload raw compressed Parquet files to private Drive immediately, verify remote retrieval and SHA-256, then analyze sequence/timestamp integrity and depth. No Binance archive previously downloaded is repeated; this is a distinct provider and L2 source.
+- Existing F01/O04 negative diagnostic, O01 RPC failure, prior PR #412/#411 verdicts remain unchanged. No new economic result yet.
