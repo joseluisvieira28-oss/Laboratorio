@@ -1,0 +1,21 @@
+name: Aggressor Flow 008 Selective Fill Inventory
+on:
+  pull_request:
+    paths:
+      - 'research/aggressor_flow_diamante_007/selective_fill_probe.py'
+      - '.github/workflows/aggressor-flow-selective-probe-008.yml'
+permissions:
+  contents: read
+jobs:
+  selective-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install DuckDB remote Parquet reader
+        run: python -m pip install --disable-pip-version-check 'pyarrow>=15,<30'
+      - name: Inventory compatible Parquet partitions and test Range
+        run: python research/aggressor_flow_diamante_007/selective_fill_probe.py

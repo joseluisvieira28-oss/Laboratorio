@@ -1,0 +1,27 @@
+name: AGGRESSOR-FLOW-008 bounded Hugging Face source probe
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'research/aggressor_flow_diamante_007/source_probe.py'
+      - '.github/workflows/aggressor-flow-source-probe-008.yml'
+permissions:
+  contents: read
+concurrency:
+  group: aggressor-flow-source-probe-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install bounded Parquet readers
+        run: python -m pip install --disable-pip-version-check 'pyarrow>=15,<30' 'duckdb>=1.1,<2'
+      - name: Metadata, one small Parquet, hash, Range and projected remote read
+        working-directory: research/aggressor_flow_diamante_007
+        run: python source_probe.py
