@@ -15,6 +15,7 @@ import pyarrow.parquet as pq
 
 DATASET='Hydromancer/hyperliquid-reservoir'
 REV='6b40203b4363771c26d4b1ecfda7dca92263e3d4'
+FEATURE_VERSION=2
 ROOT=Path(__file__).resolve().parent
 MANIFEST=Path(os.getenv('AF009_MANIFEST',ROOT/'episode_census_receipt.json'))
 OUT=Path(os.getenv('AF009_CHECKPOINT_DIR',ROOT/'checkpoints_009'))
@@ -86,15 +87,19 @@ def minute_rows(table, intervals):
   t=r['timestamp'];t=t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
   coin=r['coin'];
   if coin not in ('BTC','ETH') or not any(x['start']<=t<=x['end'] for x in intervals):continue
-  if r['crossed'] is not True:continue
   side=str(r['side']).lower();direction=str(r['direction']).lower();px=float(r['price']);sz=float(r['size']);notional=px*sz
   key=(coin,r['tx_hash'],r['trade_id'],int(t.timestamp()*1000),side)
+  minute=datetime.fromtimestamp(int(t.timestamp()//60)*60,tz=timezone.utc)
+  method=str(r['liquidation_method'] or '').lower()
+  isliq=bool(r['is_liquidation']) or method in ('market','backstop')
+  if r['crossed'] is not True:
+   if isliq and method=='backstop' and side=='sell' and 'long' in direction:
+    out[coin][minute]['backstop_sell_liquidation_usd']+=notional
+   continue
   if key in seen:dup+=1;continue
   seen.add(key)
-  minute=datetime.fromtimestamp(int(t.timestamp()//60)*60,tz=timezone.utc)
-  isliq=bool(r['is_liquidation']) or str(r['liquidation_method'] or '').lower() in ('market','backstop')
   b=out[coin][minute]
-  if isliq and str(r['liquidation_method'] or '').lower()=='market' and side=='sell' and ('long' in direction): b['forced_sell_market']+=notional
+  if isliq and method=='market' and side=='sell' and ('long' in direction): b['forced_sell_market']+=notional
   if isliq:continue
   b['cvd']+=notional if side=='buy' else -notional
   if side=='buy' and direction=='open long':b['open_long_buy']+=notional
@@ -107,7 +112,7 @@ def process_day(day,items,total):
  path,url=file_url(day);size,etag,final=get_size(url)
  rf=RangeFile(url,size,MAX_FILE_READ);pf=pq.ParquetFile(rf)
  groups=selected_groups(pf,items)
- if not groups:return {'date':str(day),'status':'NO_OVERLAPPING_ROWGROUP','file_size':size,'etag':etag,'row_groups':pf.metadata.num_row_groups,'selected_groups':[],'bytes_range':0,'signals':[]}
+ if not groups:return {'feature_version':FEATURE_VERSION,'date':str(day),'status':'NO_OVERLAPPING_ROWGROUP','file_size':size,'etag':etag,'row_groups':pf.metadata.num_row_groups,'selected_groups':[],'bytes_range':0,'signals':[]}
  proj=[x for x in COLS if x in pf.schema_arrow.names]
  table=pf.read_row_groups(groups,columns=proj)
  all_intervals=[x for x in items]
@@ -129,16 +134,18 @@ def process_day(day,items,total):
   last3=cvd[-3:];nonnewlow=bool(cvd_level) and cvd_level[-1]>=min(cvd_level)
   rises=sum(x>0 for x in last3)
   cvd_ok=nonnewlow and rises>=2
-  pair=None
+  pair=None;close_pair=None
   for k in range(4):
    op=sum(bars[j][1].get('open_long_buy',0) for j in (k,k+1))
    cs=sum(bars[j][1].get('close_short_buy',0) for j in (k,k+1))
-   if op>0 and op>cs:pair={'first_minute':bars[k][0].isoformat(),'open_long_usd':op,'close_short_usd':cs};break
+   if pair is None and op>0 and op>cs:pair={'first_minute':bars[k][0].isoformat(),'open_long_usd':op,'close_short_usd':cs}
+   if close_pair is None and cs>0 and cs>op:close_pair={'first_minute':bars[k][0].isoformat(),'close_short_usd':cs,'open_long_usd':op}
   # Price condition is audited later from 1m candles; never silently approximate from one fill.
-  signals.append({'cluster_id':item['cluster_id'],'asset':coin,'event_time':t.isoformat(),'forced_pre5_usd':pre,'forced_post5_usd':post,'exhaustion_ge50':exhaustion,'cvd_levels_5m':cvd_level,'cvd_2of3_and_no_new_low':cvd_ok,'open_long_pair':pair,'price_confirmation':'NOT_YET_TESTED','eligible_p03_preprice':bool(exhaustion and cvd_ok and pair)})
+  backstop=agg(t,t+timedelta(minutes=5),'backstop_sell_liquidation_usd')
+  signals.append({'cluster_id':item['cluster_id'],'asset':coin,'event_time':t.isoformat(),'forced_pre5_usd':pre,'forced_post5_usd':post,'backstop_post5_usd':backstop,'exhaustion_ge50':exhaustion,'cvd_levels_5m':cvd_level,'cvd_2of3_and_no_new_low':cvd_ok,'open_long_pair':pair,'close_short_dominant_pair':close_pair,'price_confirmation':'NOT_YET_TESTED','eligible_p03_preprice':bool(exhaustion and cvd_ok and pair)})
  total['bytes']+=rf.n
  if total['bytes']>MAX_TOTAL_READ:raise RuntimeError('TOTAL_RANGE_BUDGET_EXCEEDED')
- return {'date':str(day),'status':'OK','path':path,'file_size':size,'file_etag':etag,'final_host':urlsplit(final).netloc,'row_groups':pf.metadata.num_row_groups,'selected_groups':groups,'rows_read':table.num_rows,'bytes_range':rf.n,'range_receipts':rf.receipts,'exact_duplicate_rows_dropped':dup,'signals':signals}
+ return {'feature_version':FEATURE_VERSION,'date':str(day),'status':'OK','path':path,'file_size':size,'file_etag':etag,'final_host':urlsplit(final).netloc,'row_groups':pf.metadata.num_row_groups,'selected_groups':groups,'rows_read':table.num_rows,'bytes_range':rf.n,'range_receipts':rf.receipts,'exact_duplicate_rows_dropped':dup,'signals':signals}
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
@@ -149,7 +156,9 @@ def main():
  for day in dates:
   outpath=OUT/f'fills_{day.isoformat()}.json'
   if outpath.exists():
-   old=json.loads(outpath.read_text());total['bytes']+=old.get('bytes_range',0);continue
+   old=json.loads(outpath.read_text())
+   if old.get('feature_version')==FEATURE_VERSION and old.get('status') in ('OK','NO_OVERLAPPING_ROWGROUP'):
+    total['bytes']+=old.get('bytes_range',0);continue
   try:receipt=process_day(day,byday[day],total)
   except Exception as e:receipt={'date':str(day),'status':'ERROR','error':type(e).__name__+': '+str(e)}
   outpath.write_text(json.dumps(receipt,sort_keys=True))
@@ -160,7 +169,7 @@ def main():
  for f in sorted(OUT.glob('fills_*.json')):
   x=json.loads(f.read_text())
   for s in x.get('signals',[]):
-   z=sums[s['asset']];z['asset_event_rows']+=1;z['exhaustion']+=int(s['exhaustion_ge50']);z['cvd']+=int(s['cvd_2of3_and_no_new_low']);z['open_long']+=int(bool(s['open_long_pair']));z['preprice_p03']+=int(s['eligible_p03_preprice']);z['exhaustion_cvd']+=int(s['exhaustion_ge50'] and s['cvd_2of3_and_no_new_low']);z['exhaustion_openlong']+=int(s['exhaustion_ge50'] and bool(s['open_long_pair']))
+   z=sums[s['asset']];z['asset_event_rows']+=1;z['exhaustion']+=int(s['exhaustion_ge50']);z['cvd']+=int(s['cvd_2of3_and_no_new_low']);z['open_long']+=int(bool(s['open_long_pair']));z['close_short_dominant']+=int(bool(s.get('close_short_dominant_pair')));z['preprice_p03']+=int(s['eligible_p03_preprice']);z['exhaustion_cvd']+=int(s['exhaustion_ge50'] and s['cvd_2of3_and_no_new_low']);z['exhaustion_openlong']+=int(s['exhaustion_ge50'] and bool(s['open_long_pair']))
  errors=[json.loads(f.read_text()) for f in OUT.glob('fills_*.json') if json.loads(f.read_text()).get('status')=='ERROR']
  receipt={'revision':REV,'manifest_clusters':len(m['clusters']),'date_batches_requested':len(dates),'date_checkpoints_present':sum(1 for f in OUT.glob('fills_*.json') if json.loads(f.read_text()).get('status')=='OK'),'bytes_total_range':total['bytes'],'signal_funnel_preprice':{k:dict(v) for k,v in sums.items()},'price_confirmation':'not evaluated','L2':'not read','PnL':'not calculated','errors':errors,'status':'SIGNAL_SOURCE_BATCH_COMPLETE' if not errors and sum(1 for f in OUT.glob('fills_*.json') if json.loads(f.read_text()).get('status')=='OK')>=len(dates) else 'INSUFFICIENT_EVIDENCE'}
  (OUT/'signal_summary.json').write_text(json.dumps(receipt,indent=2,sort_keys=True));print('SIGNAL_SUMMARY',json.dumps(receipt,sort_keys=True))

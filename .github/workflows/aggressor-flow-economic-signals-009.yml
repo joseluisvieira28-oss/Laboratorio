@@ -26,6 +26,14 @@ jobs:
           repository: joseluisvieira28-oss/Laboratorio
           run-id: 46587006422
           path: /tmp/af008-manifests
+      - name: Restore prior selective fill checkpoints
+        uses: actions/download-artifact@v4
+        with:
+          name: aggressor-flow-009-signal-checkpoints
+          github-token: ${{ github.token }}
+          repository: joseluisvieira28-oss/Laboratorio
+          run-id: 46588400354
+          path: research/aggressor_flow_diamante_007/checkpoints_009
       - name: Install manifest and initialize resumable checkpoints
         run: |
           cp /tmp/af008-manifests/episode_census_receipt.json research/aggressor_flow_diamante_007/episode_census_receipt.json
@@ -36,7 +44,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aggressor-flow-009-signal-checkpoints
+          name: aggressor-flow-009-signal-checkpoints-v2
           path: research/aggressor_flow_diamante_007/checkpoints_009/
           if-no-files-found: warn
           retention-days: 90
