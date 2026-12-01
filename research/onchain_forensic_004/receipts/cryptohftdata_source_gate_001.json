@@ -1,0 +1,32 @@
+{
+  "receipt_id":"cryptohftdata_source_gate_001",
+  "checked_utc":"2026-12-01",
+  "source":"https://www.cryptohftdata.com/",
+  "api":"https://api.cryptohftdata.com/v1",
+  "symbol_discovery": {
+    "bybit_spot.trades":{"http":200,"symbol_count":831,"USDEUSDT":true,"USDEUSDC":true},
+    "bybit_spot.orderbook":{"http":200,"symbol_count":831,"USDEUSDT":true,"USDEUSDC":true},
+    "binance_spot.trades":{"http":200,"symbol_count":2071,"USDEUSDT":true,"USDEBUSDT":true,"USDEUSDC":true},
+    "binance_spot.orderbook":{"http":200,"symbol_count":2071,"USDEUSDT":true,"USDEBUSDT":true,"USDEUSDC":true}
+  },
+  "sample_file_probe": {
+    "file":"bybit_spot/2025-10-10/21/USDEUSDT_trades.parquet",
+    "http":200,
+    "content_type":"application/zstd",
+    "content_length":87170,
+    "body_read_for_probe_bytes":1024,
+    "full_archive_downloaded":false
+  },
+  "second_sample_probe": {
+    "file":"bybit_spot/2025-10-10/21/USDEUSDT_orderbook.parquet",
+    "http":200,
+    "content_type":"application/zstd",
+    "content_length":1075701,
+    "body_read_for_probe_bytes":1024,
+    "full_archive_downloaded":false
+  },
+  "license_review":"Standard terms allow personal research/internal company use and keeping downloaded files, but prohibit reselling, sharing, or republishing raw data. Raw files will remain only in private Drive storage; public GitHub will contain manifests/hashes/scripts and derived non-reconstructive outputs.",
+  "api_free_tier":"60 files/minute without account",
+  "download_bytes_not_yet_fetched_for_full_window":true,
+  "read_only":true
+}
