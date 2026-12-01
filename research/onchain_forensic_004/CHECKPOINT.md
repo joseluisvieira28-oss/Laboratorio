@@ -79,3 +79,11 @@ F01-A/D removal principal and migration reconciliation, tick-depth/full block-ti
 - Morpho Vault V2's ERC-4626 `max*` view functions return zero by design; current withdrawable capacity must be estimated from idle assets plus adapter liquidity, sometimes with a force-deallocation action. This reinforces the frozen rule that preview/max interfaces alone do not prove immediate recoverability.
 - Dune aggregate snapshot, redemption-number audit, source-gate report and venue-minima receipt are now persisted in the PR and Drive. The $1.6B report aligns to rounded Oct 11 net supply decline (~$1.59256B), while ~$1.2B vs ~$1.9B gross redemption claims lack a published common-window bridge.
 - F02 direct redemption leg: **INEXEQUÍVEL for a non-whitelisted operator**. Market-to-market arbitrage remains unproven because synchronized orderbook state is missing. F02-A/B for specific historical ERC-4626 vaults and F03 direct exposure remain **INCONCLUSIVE / NOT TESTED economically**; no exposure matrix or independent controls were reconstructed.
+
+
+## Checkpoint 010 — economic closeout snapshot 009 (2026-12-01)
+
+- Overall **NO-GO for deployment or promotion**. O01 recovered through 22 individual RPC calls: one event quotes 7.54–7.56% gross. Modeled net is negative at CHF 100–500 in base, CHF 1,000 positive only base, and CHF 5,000 positive in base/adverse/severe; no fill or independent event.
+- F02 direct USDe redemption requires KYC/AML whitelist; no synchronized CEX book exists. The Dune low price is an aggregate executed row, not verified executable depth. F02-D is INEXEQUÍVEL on evidence; ERC-4626 cohort and F03 exposure matrix remain inconclusive/not tested.
+- Frozen O04 remains NO-EDGE (0/62 complete outcomes hit the +1% label; paired excess +0.119bp, CI crosses zero; assumed costs negative before gas). F01-A/C/D unresolved; F01-B event depth source-blocked.
+- Full economic table and caveats are in `ECONOMIC_CLOSEOUT_CHECKPOINT_009.md`; raw call ledger stays private in Drive.
