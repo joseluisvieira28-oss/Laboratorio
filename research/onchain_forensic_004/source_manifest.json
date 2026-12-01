@@ -1,6 +1,6 @@
 {
   "investigation": "ONCHAIN-FORENSIC-DIAMANTE-004",
-  "retrieval_date_utc": "2026-11-30",
+  "retrieval_date_utc": "2026-12-01",
   "branch": "research/onchain-forensic-diamante-004",
   "reference_commit": "cf478c38f16214507900af42dd137fdab6d1226c",
   "quantlet": {
@@ -163,5 +163,61 @@
       "name": "CHECKPOINT-005.md",
       "drive_id": "1VDQuTu-r9ZeTgQqjVUtfTXbGHhIieleO"
     }
-  ]
+  ],
+  "cryptohftdata_window": {
+    "api": "https://api.cryptohftdata.com/v1",
+    "docs": [
+      "https://www.cryptohftdata.com/docs/rest-symbols",
+      "https://www.cryptohftdata.com/docs/rest-orderbook",
+      "https://www.cryptohftdata.com/docs/rest-trades",
+      "https://www.cryptohftdata.com/docs/data-gaps-and-corrections",
+      "https://www.cryptohftdata.com/terms"
+    ],
+    "symbol_discovery": {
+      "bybit_spot": [
+        "trades",
+        "orderbook"
+      ],
+      "binance_spot": [
+        "trades",
+        "orderbook"
+      ],
+      "USDEUSDT": true,
+      "http": 200
+    },
+    "window_utc": "2025-10-10T20:00:00Z/23:00:00Z",
+    "available_private_raw_files": [
+      {
+        "exchange": "bybit_spot",
+        "hour": "2025-10-10T21:00:00Z",
+        "type": "trades",
+        "bytes": 87170,
+        "sha256_compressed": "86cd55b743e2ef3f94526aa8d4cc16bec65b425ecfa6e59fdf9fb18e57a7f857",
+        "drive_id": "1mN0diWGgpqI-vMo-DvlzEv_FRxCI5FAA",
+        "remote_sha_match": true
+      },
+      {
+        "exchange": "bybit_spot",
+        "hour": "2025-10-10T21:00:00Z",
+        "type": "orderbook",
+        "bytes": 1075701,
+        "sha256_compressed": "6bfed45835daafb9f40e1e4ca9c0ee7c3608b7c34e2425ed354bf57572c931a7",
+        "drive_id": "1O8V-bsImjJXWdmC92wDgFvVZJ84LP_78",
+        "remote_sha_match": true
+      }
+    ],
+    "missing_file_count_404": 10,
+    "coverage_receipt": "research/onchain_forensic_004/receipts/cryptohftdata_window_gate_001.json",
+    "derived": {
+      "result_path": "research/onchain_forensic_004/results/cryptohft_bybit_hour_summary_001.json",
+      "result_sha256": "784548bb26a824702787cbc0a10f9a412df11b00b2bfc63e8495c536ad74aa67",
+      "result_drive_id": "1vrKst7uliVUt0mcvQwaPv4l2fYn4EB6F",
+      "script_path": "research/onchain_forensic_004/scripts/cryptohft_bybit_hour_summary.py",
+      "script_sha256": "8c93c5bc165f5cc4b43488b9e8185c5763947062bda5e1aaa5ebcdd70d96a8b7",
+      "script_drive_id": "16-LvNhpd5rnd78CyLwXP2im_ASz1-UWl"
+    },
+    "license": "Internal research only; raw redistribution prohibited. Raw files remain in private Drive.",
+    "book_replay": "UNSEEDED_AND_NOT_VALIDATED: no snapshot/reset rows; previous-hour files return 404; Bybit REST snapshot correction is under review.",
+    "no_republish_raw": true
+  }
 }
