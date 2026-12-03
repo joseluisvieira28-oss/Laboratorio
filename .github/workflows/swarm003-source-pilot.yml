@@ -1,0 +1,28 @@
+name: SWARM003 Follow the Money source pilot
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/swarm003-source-pilot.yml'
+      - 'research/swarm_diamante002/follow_money_probe.py'
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/swarm-diamante-002-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'websockets==15.0.1'
+      - name: Bounded no-wallet source pilot
+        run: python research/swarm_diamante002/follow_money_probe.py
+      - name: Preserve only derived report
+        uses: actions/upload-artifact@v4
+        with:
+          name: swarm003-source-pilot
+          path: swarm003-pilot/report.json
+          retention-days: 7
+          if-no-files-found: error
