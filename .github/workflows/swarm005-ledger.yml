@@ -1,0 +1,31 @@
+name: SWARM005 fixed-case ledger discovery
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/swarm005-ledger.yml'
+      - 'research/swarm_diamante002/swarm005_ledger.py'
+permissions:
+  contents: read
+jobs:
+  ledger:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/swarm-diamante-002-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'pyarrow==19.0.1'
+      - name: Recover fixed cases and verify one public archival partition
+        run: python research/swarm_diamante002/swarm005_ledger.py
+      - name: Preserve partial evidence even if interrupted
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swarm005-ledger-discovery
+          path: swarm005-evidence/
+          retention-days: 7
+          if-no-files-found: warn
