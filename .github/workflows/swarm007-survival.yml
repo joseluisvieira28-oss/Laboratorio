@@ -1,0 +1,29 @@
+name: SWARM007 historical survival audit
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/swarm007-survival.yml'
+      - 'research/swarm_diamante002/swarm007_survival.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/swarm-diamante-007-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'duckdb==1.4.3'
+      - run: python research/swarm_diamante002/swarm007_survival.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swarm007-survival-report
+          path: swarm007-evidence/
+          retention-days: 90
+          if-no-files-found: warn
