@@ -44,40 +44,41 @@ def stage(c,schemas):
     st=schemas["t"]; so=schemas["o"]
     record("quality_fixed",rows(c,"SELECT count(*) n,count(*) FILTER (WHERE top10_pct_suspect IS TRUE) suspect,count(*) FILTER (WHERE top10_pct_suspect IS NULL) n_unknown FROM t"))
     record("join_fixed",rows(c,"WITH g AS (SELECT DISTINCT mint FROM t WHERE graduated_at IS NOT NULL), p AS (SELECT DISTINCT mint FROM o) SELECT (SELECT count(*) FROM g JOIN p USING(mint)) n_matched,(SELECT count(*) FROM g ANTI JOIN p USING(mint)) n_unmatched_grad,(SELECT count(*) FROM p ANTI JOIN g USING(mint)) n_orphan"))
-    ts=timestamp_col(st,["launched_at","launch_time","created_at","launch_timestamp","first_seen_at"])
+    ts=timestamp_col(st,["detected_at"])
     if ts is None or not st.get("graduated_at","").startswith("TIMESTAMP"):
         record("launch_time_gate",{"status":"SCHEMA_BLOCKED","columns":st});return
     # first_seen_at is collector receipt proxy; do not call it chain creation time.
     record("launch_time_gate",{"column":ts,"type":st[ts],"semantics":"exported recorded launch/first-seen time, not independently verified chain clock"})
-    c.execute(f"""CREATE TABLE launch AS SELECT t.mint,epoch(t.{ts}) AS t0,epoch(t.graduated_at) AS grad,
+    c.execute(f"""CREATE TABLE launch AS SELECT t.mint,epoch(t.{ts}) AS t0,epoch(t.graduated_at) AS grad,epoch(t.tracking_expires_at) AS expiry,
        o.outcome_label,CASE WHEN o.mint IS NULL AND t.graduated_at IS NOT NULL THEN NULL WHEN o.outcome_label='sustained' THEN 1 ELSE 0 END AS sustained
        FROM t LEFT JOIN o USING(mint) WHERE t.{ts} IS NOT NULL""")
-    record("time_range",rows(c,"SELECT count(*) n,to_timestamp(min(t0)) first_ts,to_timestamp(max(t0)) last_ts,count(*) FILTER(WHERE grad<t0) negative_grad FROM launch"))
+    record("time_range",rows(c,"SELECT count(*) n,to_timestamp(min(t0)) first_ts,to_timestamp(max(t0)) last_ts,count(*) FILTER(WHERE grad<t0) negative_grad,count(*) FILTER(WHERE expiry>=t0+86400) administrative_24h_coverage FROM launch"))
     # Full historical comparison by outcome, only corrected concentration variables. These are descriptive because capture timing isn't proven.
     for col in ["dev_buy_pct_corrected","initial_top1_pct_corrected","initial_top10_pct_corrected","creator_past_tokens"]:
         if col in st:
             record("descriptive_"+col,rows(c,f"""SELECT CASE WHEN l.sustained=1 THEN 'sustained' WHEN l.grad IS NOT NULL AND l.sustained=0 THEN 'other_graduated' WHEN l.grad IS NULL THEN 'not_graduated_observed' ELSE 'unknown' END AS cohort,count(*) n,count(t.{col}) n_available,median(t.{col}) median_value FROM launch l JOIN t USING(mint) WHERE NOT coalesce(t.top10_pct_suspect,TRUE) GROUP BY 1"""))
     if "s" not in schemas:return
     ss=schemas["s"]
-    snap_ts=timestamp_col(ss,["snapshot_time","bucket_end","bucket_end_at","captured_at","timestamp"])
+    snap_ts="bucket_start" if timestamp_col(ss,["bucket_start"]) and "bucket_seconds" in ss else None
+    endexpr="(epoch(s.bucket_start)+s.bucket_seconds)"
     # Never interpret a bucket start as its end. Require absolute observation timestamp.
     if snap_ts is None or "curve_pct_depleted_eob" not in ss:
         record("early_features",{"status":"SCHEMA_BLOCKED","columns":ss});return
-    c.execute(f"""CREATE TABLE early AS SELECT l.mint, l.t0,l.grad,l.sustained,
-      count(*) FILTER(WHERE epoch(s.{snap_ts})<l.t0+60) AS n_snapshot60,
-      max(s.curve_pct_depleted_eob) FILTER(WHERE epoch(s.{snap_ts})<l.t0+60 AND s.curve_pct_depleted_eob BETWEEN 0 AND 100) AS curve60,
+    c.execute(f"""CREATE TABLE early AS SELECT l.mint, l.t0,l.grad,l.expiry,l.sustained,
+      count(*) FILTER(WHERE {endexpr}<=l.t0+60) AS n_snapshot60,
+      max(s.curve_pct_depleted_eob) FILTER(WHERE {endexpr}<=l.t0+60 AND s.curve_pct_depleted_eob BETWEEN 0 AND 100) AS curve60,
       max(s.curve_pct_depleted_eob) FILTER(WHERE s.curve_pct_depleted_eob BETWEEN 0 AND 100) AS curve300
-      FROM launch l JOIN s ON s.mint=l.mint AND epoch(s.{snap_ts})>=l.t0 AND epoch(s.{snap_ts})<l.t0+300
+      FROM launch l JOIN s ON s.mint=l.mint AND epoch(s.bucket_start)>=l.t0 AND s.bucket_seconds BETWEEN 1 AND 60 AND {endexpr}<=l.t0+300
       WHERE (l.grad IS NULL OR l.grad>=l.t0+300)
       AND l.t0>=epoch(TIMESTAMPTZ '2026-06-11 00:00:00+00') AND l.t0<epoch(TIMESTAMPTZ '2026-07-11 00:00:00+00')
       AND (l.t0<epoch(TIMESTAMPTZ '2026-06-24 00:00:00+00') OR l.t0>=epoch(TIMESTAMPTZ '2026-07-05 00:00:00+00'))
-      GROUP BY l.mint,l.t0,l.grad,l.sustained""")
+      GROUP BY l.mint,l.t0,l.grad,l.expiry,l.sustained""")
     record("early_gate",rows(c,"SELECT count(*) observed,count(*) FILTER(WHERE curve60 IS NOT NULL AND curve300 IS NOT NULL) usable,count(*) FILTER(WHERE sustained=1) observed_sustained FROM early"))
     record("early_population",rows(c,"SELECT count(*) eligible_calendar,count(*) FILTER(WHERE grad<t0+300) graduated_before_decision,count(*) FILTER(WHERE grad IS NULL OR grad>=t0+300) eligible_at_5m FROM launch WHERE t0>=epoch(TIMESTAMPTZ '2026-06-11 00:00:00+00') AND t0<epoch(TIMESTAMPTZ '2026-07-11 00:00:00+00') AND (t0<epoch(TIMESTAMPTZ '2026-06-24 00:00:00+00') OR t0>=epoch(TIMESTAMPTZ '2026-07-05 00:00:00+00'))"))
     # Known regime breaks: train before June 24, independent chronological holdout July 5-10.
     # Presence/absence of observations not a model input. Missing or ambiguous cohorts abstain.
-    a=c.execute("""SELECT t0,curve60,curve300,CASE WHEN grad>=t0+300 AND grad<t0+86400 THEN 1 ELSE 0 END y_grad,
-       CASE WHEN sustained IS NULL THEN NULL WHEN grad>=t0+300 AND grad<t0+86400 AND sustained=1 THEN 1 ELSE 0 END y_sustained
+    a=c.execute("""SELECT t0,curve60,curve300,CASE WHEN grad>=t0+300 AND grad<t0+86400 THEN 1 WHEN expiry>=t0+86400 THEN 0 ELSE NULL END y_grad,
+       CASE WHEN sustained IS NULL THEN NULL WHEN grad>=t0+300 AND grad<t0+86400 THEN sustained WHEN expiry>=t0+86400 THEN 0 ELSE NULL END y_sustained
        FROM early WHERE curve60 IS NOT NULL AND curve300 IS NOT NULL""").fetchnumpy()
     times=np.asarray(a["t0"]);X=np.column_stack([a["curve60"],a["curve300"]])
     import datetime as dt
@@ -92,49 +93,55 @@ def stage(c,schemas):
         m.fit(X[tr],y[tr]);pr=m.predict_proba(X[tr])[:,1];pt=m.predict_proba(X[te])[:,1];yy=y[te]
         base=float(yy.mean());p0=float(y[tr].mean());th=float(np.quantile(pr,.99));sel=pt>=th
         hits=int(yy[sel].sum());n=int(sel.sum())
-        record(label,{"status":"HISTORICAL_DISCOVERY","train_n":int(tr.sum()),"train_positive":int(y[tr].sum()),"test_n":int(te.sum()),"test_positive":int(yy.sum()),"base_rate":base,"average_precision":float(average_precision_score(yy,pt)),"roc_auc":float(roc_auc_score(yy,pt)),"brier":float(brier_score_loss(yy,pt)),"constant_train_rate_brier":float(np.mean((yy-p0)**2)),"train_top1pct_threshold":th,"selected":n,"true_positive":hits,"false_positive":n-hits,"precision":hits/n if n else None,"recall":hits/int(yy.sum()),"snapshot_time_column":snap_ts,"train_until_exclusive":"2026-06-24","test":"2026-07-05 to 2026-07-11 exclusive","feature_columns":["curve60","curve300"]})
+        record(label,{"status":"HISTORICAL_DISCOVERY","train_n":int(tr.sum()),"train_positive":int(y[tr].sum()),"test_n":int(te.sum()),"test_positive":int(yy.sum()),"base_rate":base,"average_precision":float(average_precision_score(yy,pt)),"roc_auc":float(roc_auc_score(yy,pt)),"brier":float(brier_score_loss(yy,pt)),"constant_train_rate_brier":float(np.mean((yy-p0)**2)),"train_top1pct_threshold":th,"selected":n,"true_positive":hits,"false_positive":n-hits,"precision":hits/n if n else None,"recall":hits/int(yy.sum()),"snapshot_time_column":snap_ts,"train_until_exclusive":"2026-06-24","test":"2026-07-05 to 2026-07-11 exclusive","feature_columns":["curve60","curve300"],"snapshot_basis":"bucket_start + bucket_seconds; no bucket ending after landmark; administrative tracking expiry used for negative labels, not independent proof of coverage"})
 def postgrad(c,schemas):
     if "p" not in schemas:return
-    needed={"mint","seconds_since_graduation","snapshot_time","price_usd","liquidity_usd"}
-    if not needed<=set(schemas["p"]) or not schemas["p"]["snapshot_time"].startswith("TIMESTAMP"):
-        record("postgrad_proxy",{"status":"SCHEMA_BLOCKED","columns":schemas["p"]});return
-    # Landmark 5min. Signal observed <=300 seconds; earliest later entry 305..420s.
-    # Forbid future labels and price aggregates as decision features. Require positive snapshots with $10k reported liquidity at entry.
-    # Deduplicate identical timestamp: conflicting same-time prices/liquidity removed and counted.
-    c.execute("""CREATE TABLE ps AS SELECT mint,snapshot_time,min(seconds_since_graduation) sec,min(price_usd) price,min(liquidity_usd) liq FROM p
-       WHERE seconds_since_graduation>=0 AND price_usd>0 AND isfinite(price_usd) AND liquidity_usd>=0 AND isfinite(liquidity_usd) AND snapshot_time IS NOT NULL
-       GROUP BY mint,snapshot_time HAVING count(DISTINCT price_usd)=1 AND count(DISTINCT liquidity_usd)=1 AND count(DISTINCT seconds_since_graduation)=1""")
-    c.execute("""CREATE TABLE landmarks AS WITH early AS (SELECT mint,arg_min(price,snapshot_time) FILTER(WHERE sec<=60) p0,
-      arg_max(price,snapshot_time) FILTER(WHERE sec BETWEEN 180 AND 300) p5,
-      arg_max(liq,snapshot_time) FILTER(WHERE sec BETWEEN 180 AND 300) l5,
-      max(snapshot_time) FILTER(WHERE sec BETWEEN 180 AND 300) decision_ts
-      FROM ps WHERE sec<=300 GROUP BY mint),
-      entry AS (SELECT p.mint,p.snapshot_time entry_ts,p.price entry_price,p.liq entry_liq,p.sec entry_sec,
-       e.p0,e.p5,e.l5,e.decision_ts FROM ps p JOIN early e USING(mint)
-       JOIN t ON p.mint=t.mint WHERE t.graduated_at IS NOT NULL AND p.sec BETWEEN 305 AND 420
-       AND p.snapshot_time>e.decision_ts AND e.p0>0 AND e.p5>0 AND e.l5>=10000
-       QUALIFY row_number() OVER(PARTITION BY p.mint ORDER BY p.snapshot_time)=1)
-       SELECT * FROM entry""")
-    c.execute("""CREATE TABLE settled AS SELECT e.*,x.exit_price,x.exit_liq,x.exit_ts FROM landmarks e
-      LEFT JOIN LATERAL (SELECT p.price exit_price,p.liq exit_liq,p.snapshot_time exit_ts FROM ps p
-      WHERE p.mint=e.mint AND p.snapshot_time>=e.entry_ts+INTERVAL '24 hours'
-      AND p.snapshot_time<=e.entry_ts+INTERVAL '24 hours 30 minutes'
-      ORDER BY p.snapshot_time LIMIT 1) x ON TRUE""")
-    # Entry attempt is all landmark candidates, including illiquid at entry as no fill, not hypothetical executed loss.
-    # For eligible marked entries, missing/illiquid exit valued zero in adverse scenario. Fees multiplicative round trip.
-    record("postgrad_population",rows(c,"SELECT count(*) attempts,count(*) FILTER(WHERE entry_liq>=10000) entry_eligible,count(*) FILTER(WHERE entry_liq>=10000 AND exit_liq>=10000) marked_exit FROM settled"))
-    for split,start,end in [("train","2026-06-11","2026-06-24"),("test","2026-07-05","2026-07-11")]:
-        for policy,pred in [("unconditional","TRUE"),("momentum10","p5/p0>=1.1"),("reversal10","p5/p0<=0.9")]:
-            for cost in [.025,.05,.10]:
-                q=f"""WITH a AS (SELECT *,CASE WHEN exit_price IS NOT NULL AND exit_liq>=10000 THEN exit_price/entry_price*(1-{cost})-1 ELSE NULL END AS ret FROM settled
-                WHERE entry_ts>=TIMESTAMPTZ '{start} 00:00:00+00' AND entry_ts<TIMESTAMPTZ '{end} 00:00:00+00' AND ({pred})),
-                b AS (SELECT * FROM a WHERE entry_liq>=10000)
-                SELECT (SELECT count(*) FROM a) attempts,count(*) n_entry_marked,count(ret) n_exit_marked,
-                count(*) FILTER(WHERE ret>0) positive_marked,avg(ret)*100 mean_complete_pct,
-                avg(coalesce(ret,-1))*100 mean_adverse_pct,sum(coalesce(ret,-1))*100 total_adverse_usd_per_100_stake,
-                median(ret)*100 median_complete_pct FROM b"""
-                record("proxy_"+split+"_"+policy+"_"+str(cost),rows(c,q))
-    REPORT["limitations"].append("Postgrad tests use price marks, no exact pool/size impact/fill, fixed $100 hypothetical independent stake, no capital concurrency constraint. Missing exits are -100% stress, not measured loss. Entry/exit source receipt latency unverified.")
+    need={"mint","pair_address","dex_id","incomplete_data","seconds_since_graduation","snapshot_time","price_usd","price_native","liquidity_usd"}
+    if not need<=set(schemas["p"]):record("postgrad_proxy",{"status":"SCHEMA_BLOCKED"});return
+    # Compare the original permissive marks with a strict same-pair, same-DEX reconstruction.
+    for mode in ("permissive_audit","strict"):
+        strict=mode=="strict"
+        extra="AND p.incomplete_data IS FALSE AND regexp_full_match(p.pair_address,'[1-9A-HJ-NP-Za-km-z]{32,44}') AND p.dex_id IS NOT NULL AND p.price_native>0 AND isfinite(p.price_native) AND abs(epoch(p.snapshot_time)-epoch(t.graduated_at)-p.seconds_since_graduation)<=60" if strict else ""
+        pair="p.pair_address,p.dex_id" if strict else "'ALL' AS pair_address,'ALL' AS dex_id"
+        c.execute("DROP TABLE IF EXISTS ps")
+        c.execute(f"""CREATE TABLE ps AS SELECT p.mint,{pair},p.snapshot_time,min(p.seconds_since_graduation) sec,min(p.price_usd) price,min(p.liquidity_usd) liq,
+           min(p.price_native) native, count(DISTINCT p.pair_address) pair_count, min(p.pair_address) observed_pair, bool_or(p.incomplete_data) incomplete
+           FROM p JOIN t USING(mint) WHERE t.graduated_at IS NOT NULL AND p.seconds_since_graduation>=0 AND p.price_usd>0 AND isfinite(p.price_usd)
+           AND p.liquidity_usd>=0 AND isfinite(p.liquidity_usd) AND p.snapshot_time IS NOT NULL {extra}
+           GROUP BY 1,2,3,4 HAVING count(DISTINCT p.price_usd)=1 AND count(DISTINCT p.liquidity_usd)=1 AND count(DISTINCT p.seconds_since_graduation)=1""")
+        c.execute("DROP TABLE IF EXISTS landmarks")
+        c.execute("""CREATE TABLE landmarks AS WITH early AS (SELECT mint,pair_address,dex_id,
+          arg_min(price,snapshot_time) FILTER(WHERE sec<=60) p0,arg_max(price,snapshot_time) FILTER(WHERE sec BETWEEN 180 AND 300) p5,
+          arg_max(liq,snapshot_time) FILTER(WHERE sec BETWEEN 180 AND 300) l5,max(snapshot_time) FILTER(WHERE sec BETWEEN 180 AND 300) decision_ts
+          FROM ps WHERE sec<=300 GROUP BY 1,2,3),
+          picked AS (SELECT * FROM early WHERE p0>0 AND p5>0 AND l5>=10000 QUALIFY row_number() OVER(PARTITION BY mint ORDER BY l5 DESC,pair_address,dex_id)=1),
+          entry AS (SELECT p.mint,p.pair_address,p.dex_id,p.snapshot_time entry_ts,p.price entry_price,p.liq entry_liq,p.native entry_native,p.observed_pair entry_observed_pair,p.incomplete entry_incomplete,p.sec entry_sec,e.p0,e.p5,e.l5,e.decision_ts
+          FROM ps p JOIN picked e USING(mint,pair_address,dex_id) WHERE p.sec BETWEEN 305 AND 420 AND p.snapshot_time>e.decision_ts
+          QUALIFY row_number() OVER(PARTITION BY p.mint ORDER BY p.snapshot_time)=1) SELECT * FROM entry""")
+        c.execute("DROP TABLE IF EXISTS settled")
+        c.execute("""CREATE TABLE settled AS SELECT e.*,x.exit_price,x.exit_liq,x.exit_ts,x.exit_native,x.exit_observed_pair,x.exit_incomplete FROM landmarks e
+          LEFT JOIN LATERAL (SELECT p.price exit_price,p.liq exit_liq,p.snapshot_time exit_ts,p.native exit_native,p.observed_pair exit_observed_pair,p.incomplete exit_incomplete FROM ps p
+          WHERE p.mint=e.mint AND p.pair_address=e.pair_address AND p.dex_id=e.dex_id AND p.snapshot_time>=e.entry_ts+INTERVAL '24 hours'
+          AND p.snapshot_time<=e.entry_ts+INTERVAL '24 hours 30 minutes' ORDER BY p.snapshot_time LIMIT 1) x ON TRUE""")
+        record(mode+"_population",rows(c,"SELECT count(*) attempts,count(*) FILTER(WHERE entry_liq>=10000) entry_eligible,count(*) FILTER(WHERE entry_liq>=10000 AND exit_liq>=10000) marked_exit FROM settled"))
+        record(mode+"_top_returns",rows(c,"""SELECT mint,entry_ts,entry_price,exit_price,entry_native,exit_native,entry_liq,exit_liq,entry_observed_pair,exit_observed_pair,entry_incomplete,exit_incomplete,p5/p0 AS signal_ratio,exit_price/entry_price AS price_ratio
+          FROM settled WHERE entry_ts>=TIMESTAMPTZ '2026-07-05 00:00:00+00' AND entry_ts<TIMESTAMPTZ '2026-07-11 00:00:00+00' AND entry_liq>=10000 AND exit_liq>=10000
+          ORDER BY price_ratio DESC LIMIT 10"""))
+        for split,start,end in [("train","2026-06-11","2026-06-24"),("test","2026-07-05","2026-07-11")]:
+            for policy,pred in [("unconditional","TRUE"),("momentum10","p5/p0>=1.1"),("reversal10","p5/p0<=0.9")]:
+                for cost in [.025,.05,.10]:
+                    q=f"""WITH a AS (SELECT *,CASE WHEN exit_price IS NOT NULL AND exit_liq>=10000 THEN exit_price/entry_price*(1-{cost})-1 ELSE NULL END ret FROM settled
+                    WHERE entry_ts>=TIMESTAMPTZ '{start} 00:00:00+00' AND entry_ts<TIMESTAMPTZ '{end} 00:00:00+00' AND ({pred})),
+                    b AS (SELECT *,coalesce(ret,-1) adverse FROM a WHERE entry_liq>=10000),
+                    ranked AS (SELECT *,row_number() OVER(ORDER BY adverse DESC,mint) rk FROM b)
+                    SELECT (SELECT count(*) FROM a) attempts,count(*) n_entry_marked,count(ret) n_exit_marked,count(*) FILTER(WHERE ret>0) positive_marked,
+                    avg(ret)*100 mean_complete_pct,median(ret)*100 median_complete_pct,avg(adverse)*100 mean_adverse_pct,
+                    avg(least(adverse,3))*100 adverse_cap300_pct,avg(least(adverse,1))*100 adverse_cap100_pct,
+                    avg(adverse) FILTER(WHERE rk>1)*100 adverse_ex_top1_pct,avg(adverse) FILTER(WHERE rk>5)*100 adverse_ex_top5_pct,
+                    max(adverse)*100 max_return_pct,count(*) FILTER(WHERE ret IS NULL) missing_exit,avg(adverse) FILTER(WHERE ret IS NOT NULL)*100 exit_only_pct
+                    FROM ranked"""
+                    record(mode+"_"+split+"_"+policy+"_"+str(cost),rows(c,q))
+    REPORT["limitations"].append("Strict same-pair price marks still not executable; missing exits are stress assumptions. Outlier exclusions/caps are sensitivity, not alternative fitted strategies. No independent forward validation.")
 def main():
     OUT.mkdir(exist_ok=False);TMP.mkdir(exist_ok=False);save()
     c=duckdb.connect();c.execute("SET TimeZone='UTC'");c.execute("SET threads=2");c.execute("SET memory_limit='3GB'");c.execute("SET preserve_insertion_order=false")
