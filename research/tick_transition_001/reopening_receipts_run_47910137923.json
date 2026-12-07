@@ -1,0 +1,229 @@
+{
+  "run_id": 47910137923,
+  "job_id": 146945056721,
+  "provenance": "Parsed from decoded job logs; artifact not independently verified",
+  "classification": "D1_DESCRIPTIVE_ONLY_E1_UNTESTED",
+  "results": [
+    {
+      "symbol": "OL-USDT",
+      "date": "2025-04-30",
+      "scheduled_halt_ms": 1745996940000,
+      "scheduled_reopen_ms": 1745997060000,
+      "sources": {
+        "OKX_trades": {
+          "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250430/OL-USDT-trades-2025-04-30.zip?v=1001",
+          "http": 200,
+          "bytes": 308601,
+          "sha256": "2fc3a53af90b9d8f1d076359b6122234eaf1746bb3a58cc11d12e64008aee3ee",
+          "status": "ERROR",
+          "error": "ValueError: missing column ('ts', 'timestamp', 'time', 'tradeTime', 'trade_time')"
+        },
+        "Bybit_trades": {
+          "url": "https://public.bybit.com/spot/OLUSDT/OLUSDT_2025-04-30.csv.gz",
+          "http": 200,
+          "bytes": 78598,
+          "sha256": "8ddb1d5d707d3c10bb94e0e9f175f7963bdca6aeea2380b5b56800187386f8c2",
+          "diagnostic": {
+            "columns": [
+              "id",
+              "timestamp",
+              "price",
+              "volume",
+              "side",
+              "rpi"
+            ],
+            "rows": 11302,
+            "event_window_rows": 369,
+            "source_time_reversals": 0,
+            "halt_prints": 303,
+            "first_post_ms": 451,
+            "halt_first_price": "0.06222",
+            "halt_last_price": "0.06202",
+            "halt_return_bps": "-32.14400514304082288653166200"
+          },
+          "status": "PARSED"
+        },
+        "OKX_book": {
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/L2/400lv/daily/20250430/OL-USDT-L2orderbook-400lv-2025-04-30.tar.gz",
+          "http": 200,
+          "bytes": 38394950,
+          "sha256": "8d4891f2cebabab6992eca641d897da89df59febed3e0bb756fcff742eea3607",
+          "status": "ERROR",
+          "error": "ValueError: invalid level"
+        },
+        "Bybit_book": {
+          "url": "https://quote-saver.bycsi.com/orderbook/spot/OLUSDT/2025-04-30_OLUSDT_ob200.data.zip",
+          "http": 200,
+          "bytes": 9697205,
+          "sha256": "bb62ce84f9a0d65fd159f799241e35ecb605761b5fa78aa56c2e1cabb7e685b3",
+          "diagnostic": {
+            "messages": {
+              "snapshot": 2,
+              "delta": 219800
+            },
+            "missing_sequence_link_messages": 219800,
+            "sequence_gap_candidates": 0,
+            "timestamp_reversals": 0,
+            "post_halt_seeded_message": true,
+            "samples": {
+              "1745996939000": {
+                "ts": 1745996938883,
+                "bid": "0.06219",
+                "ask": "0.06234",
+                "bid_qty": "3251",
+                "ask_qty": "930",
+                "spread_bps": "24.09058058299205010840761262",
+                "sequence_certified": false
+              },
+              "1745997061000": {
+                "ts": 1745997060683,
+                "bid": "0.06198",
+                "ask": "0.06201",
+                "bid_qty": "322",
+                "ask_qty": "3820",
+                "spread_bps": "4.839099927413501088797483668",
+                "sequence_certified": false
+              },
+              "1745997065000": {
+                "ts": 1745997064883,
+                "bid": "0.06192",
+                "ask": "0.06201",
+                "bid_qty": "322",
+                "ask_qty": "3820",
+                "spread_bps": "14.52432824981844589687726943",
+                "sequence_certified": false
+              },
+              "1745997090000": {
+                "ts": 1745997089883,
+                "bid": "0.06222",
+                "ask": "0.06231",
+                "bid_qty": "339",
+                "ask_qty": "3373",
+                "spread_bps": "14.45434834979523006504456757",
+                "sequence_certified": false
+              },
+              "1745997120000": {
+                "ts": 1745997119883,
+                "bid": "0.06218",
+                "ask": "0.0623",
+                "bid_qty": "321",
+                "ask_qty": "3373",
+                "spread_bps": "19.28020565552699228791773779",
+                "sequence_certified": false
+              }
+            },
+            "classification": "INDICATIVE_ONLY_NO_RECEIPT_CLOCK_OR_CERTIFIED_SEQUENCE"
+          },
+          "status": "PARSED"
+        }
+      },
+      "paired_trade_reference_only": []
+    },
+    {
+      "symbol": "IP-USDT",
+      "date": "2025-09-19",
+      "scheduled_halt_ms": 1758265380000,
+      "scheduled_reopen_ms": 1758265500000,
+      "sources": {
+        "OKX_trades": {
+          "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250919/IP-USDT-trades-2025-09-19.zip?v=1001",
+          "http": 200,
+          "bytes": 1236225,
+          "sha256": "5854f8cee1fc34f4af4c2fb244dd26ba792de7352a8811b7c5f2aab5d6927a67",
+          "status": "ERROR",
+          "error": "ValueError: missing column ('ts', 'timestamp', 'time', 'tradeTime', 'trade_time')"
+        },
+        "Bybit_trades": {
+          "url": "https://public.bybit.com/spot/IPUSDT/IPUSDT_2025-09-19.csv.gz",
+          "http": 200,
+          "bytes": 992943,
+          "sha256": "1c2d1eda0a9a389f751fdd6ef4147f6ad9618e9f3b539c638d98c7701aa9523e",
+          "diagnostic": {
+            "columns": [
+              "id",
+              "timestamp",
+              "price",
+              "volume",
+              "side",
+              "rpi"
+            ],
+            "rows": 139994,
+            "event_window_rows": 1040,
+            "source_time_reversals": 0,
+            "halt_prints": 502,
+            "first_post_ms": 6834,
+            "halt_first_price": "10.32",
+            "halt_last_price": "10.282",
+            "halt_return_bps": "-36.82170542635658914728682200"
+          },
+          "status": "PARSED"
+        },
+        "OKX_book": {
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/L2/400lv/daily/20250919/IP-USDT-L2orderbook-400lv-2025-09-19.tar.gz",
+          "http": 200,
+          "bytes": 51494465,
+          "sha256": "a40de8efbd831b4c3027362a8e48b2323f2b9112b9e4ab8e08e27b49d069eb2d",
+          "status": "ERROR",
+          "error": "ValueError: invalid level"
+        },
+        "Bybit_book": {
+          "url": "https://quote-saver.bycsi.com/orderbook/spot/IPUSDT/2025-09-19_IPUSDT_ob200.data.zip",
+          "http": 200,
+          "bytes": 14731411,
+          "sha256": "fdb582f4b1bf10488abb762fc8d0f653e108f11f5c292c805bfb647b027f4f82",
+          "diagnostic": {
+            "messages": {
+              "snapshot": 2,
+              "delta": 277881
+            },
+            "missing_sequence_link_messages": 277881,
+            "sequence_gap_candidates": 0,
+            "timestamp_reversals": 0,
+            "post_halt_seeded_message": true,
+            "samples": {
+              "1758265379000": {
+                "ts": 1758265378868,
+                "bid": "10.318",
+                "ask": "10.32",
+                "bid_qty": "9.31",
+                "ask_qty": "31.2",
+                "spread_bps": "1.938172303517782730884775657",
+                "sequence_certified": false
+              },
+              "1758265501000": {
+                "ts": 1758265500468,
+                "bid": "10.281",
+                "ask": "10.283",
+                "bid_qty": "2.47",
+                "ask_qty": "0.73",
+                "spread_bps": "1.945146858587823380665240226",
+                "sequence_certified": false
+              },
+              "1758265530000": {
+                "ts": 1758265529868,
+                "bid": "10.298",
+                "ask": "10.3",
+                "bid_qty": "0.73",
+                "ask_qty": "24.5",
+                "spread_bps": "1.941936110301971065151956501",
+                "sequence_certified": false
+              },
+              "1758265560000": {
+                "ts": 1758265559268,
+                "bid": "10.297",
+                "ask": "10.298",
+                "bid_qty": "0.73",
+                "ask_qty": "24.5",
+                "spread_bps": "0.9711094925952901189609128429",
+                "sequence_certified": false
+              }
+            },
+            "classification": "INDICATIVE_ONLY_NO_RECEIPT_CLOCK_OR_CERTIFIED_SEQUENCE"
+          },
+          "status": "PARSED"
+        }
+      },
+      "paired_trade_reference_only": []
+    }
+  ]
+}

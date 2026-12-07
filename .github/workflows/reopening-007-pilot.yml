@@ -1,0 +1,25 @@
+name: REOPENING-007 two-venue pilot
+on:
+  push:
+    branches: [research/tick-transition-diamante-001]
+    paths: ['.github/workflows/reopening-007-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.repository == 'joseluisvieira28-oss/Laboratorio' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m py_compile research/tick_transition_001/reopening_007.py
+      - run: python research/tick_transition_001/reopening_007.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reopening-007-derived
+          path: reopening_007_report.json
+          retention-days: 14
+          if-no-files-found: warn

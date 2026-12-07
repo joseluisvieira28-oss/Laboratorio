@@ -1,0 +1,25 @@
+name: TICK-TRANSITION-001 source pilot
+on:
+  push:
+    branches: [research/tick-transition-diamante-001]
+    paths: ['.github/workflows/tick-transition-001-source.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.repository == 'joseluisvieira28-oss/Laboratorio' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run frozen 2025 source probe
+        run: python research/tick_transition_001/source_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tick-source-receipts
+          path: tick_source_receipts.json
+          retention-days: 7
+          if-no-files-found: warn

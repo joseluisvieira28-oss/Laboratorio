@@ -1,0 +1,24 @@
+name: MARKET-RULES-006 four-front historical pilot
+on:
+  push:
+    branches: [research/tick-transition-diamante-001]
+    paths: ['.github/workflows/market-rules-006-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.repository == 'joseluisvieira28-oss/Laboratorio' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python research/tick_transition_001/fronts_probe_006.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: market-rules-006-derived
+          path: market_rules_006_report.json
+          retention-days: 14
+          if-no-files-found: warn
