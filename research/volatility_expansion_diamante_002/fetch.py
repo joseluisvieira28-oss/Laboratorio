@@ -67,6 +67,8 @@ def main(directory):
               for kind in ("aggTrades", "metrics", "liquidationSnapshot", "bookDepth", "bookTicker")]
     files += [f"daily/klines/SOLUSDT/1m/SOLUSDT-1m-2023-10-{day:02d}.zip"
               for day in range(1, 32)]
+    files += [f"daily/klines/SOLUSDT/1m/SOLUSDT-1m-{day}.zip"
+              for day in ("2022-04-01", "2022-04-02")]
     with ThreadPoolExecutor(max_workers=15) as workers:
         list(workers.map(fetch, files))
     for filename, (relative, expected) in PARENT_FILES.items():
