@@ -1,0 +1,29 @@
+name: SWARM008 SURVIVOR DNA
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/swarm008-survivor.yml'
+      - 'research/swarm_diamante002/swarm008_survivor.py'
+permissions:
+  contents: read
+jobs:
+  historical:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'research/swarm-diamante-008-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'duckdb==1.4.3' 'numpy==2.2.6' 'scikit-learn==1.6.1'
+      - run: python research/swarm_diamante002/swarm008_survivor.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swarm008-survivor-report
+          path: swarm008-evidence/
+          retention-days: 90
+          if-no-files-found: warn
