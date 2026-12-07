@@ -70,7 +70,7 @@ def book(raw,venue,sym,h,r,depth):
         nonlocal i
         while i<len(targets) and targets[i]<t:
             k=targets[i]
-            if sample and k-sample["ts"]<=1000 and (k<r or sample["ts"]>=r):
+            if sample and 0<=k-sample["ts"]<=1000 and (k<r or sample["ts"]>=r):
                 outputs[str(k)]=dict(sample)
             i+=1
     def consume(f):
@@ -89,7 +89,7 @@ def book(raw,venue,sym,h,r,depth):
                 data=data[0]
             if not isinstance(data,dict): raise ValueError("unknown data")
             t=stamp(choose({**obj,**data},("ts","timestamp","time","cts")))
-            if data.get("s",sym)!=sym or data.get("instId",sym)!=sym or obj.get("arg",{}).get("instId",sym)!=sym: raise ValueError("symbol mismatch")
+            if any(str(v).replace("-","")!=sym.replace("-","") for v in (data.get("s",sym),data.get("instId",sym),obj.get("arg",{}).get("instId",sym))): raise ValueError("symbol mismatch")
             if last is not None and t<last:
                 time_reverse+=1;seed=False;sample=None
             save_until(t)
