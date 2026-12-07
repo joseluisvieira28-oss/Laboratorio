@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install 'duckdb==1.4.3' 'numpy==2.2.6' 'scikit-learn==1.6.1'
+      - run: pip install 'duckdb==1.4.3' 'numpy==2.2.6' 'scikit-learn==1.6.1' 'pytz==2025.2'
       - run: python research/swarm_diamante002/swarm008_survivor.py
       - uses: actions/upload-artifact@v4
         if: always()
