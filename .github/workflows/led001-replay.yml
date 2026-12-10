@@ -1,0 +1,31 @@
+name: Liquidation exhaustion 001 frozen replay
+on:
+  push:
+    branches: [research/liquidation-exhaustion-diamante-001]
+    paths: [.github/workflows/led001-replay.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyarrow==22.0.0
+      - run: |
+          gh run download 46587006422 -n aggressor-flow-008-census-manifests -D inputs/census
+          gh run download 48609558975 -n led001-source-metadata -D inputs/metadata
+      - run: python3 research/liquidation_exhaustion_diamante_001/replay.py ${{ matrix.shard }} 16
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: led001-shard-${{ matrix.shard }}
+          path: results/
+          retention-days: 21

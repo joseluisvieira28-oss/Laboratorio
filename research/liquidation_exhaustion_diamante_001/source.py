@@ -1,4 +1,4 @@
-import io, json, urllib.request
+import hashlib, io, json, urllib.request
 from pathlib import Path
 import pyarrow.parquet as pq
 
@@ -29,6 +29,7 @@ class RangeReader(io.RawIOBase):
     def __init__(self, path, size):
         self.url = f"{BASE}/datasets/{DS}/resolve/{REV}/{path}?download=true"
         self.size, self.pos, self.read_bytes = size, 0, 0
+        self.digests = []
     def readable(self):
         return True
     def seekable(self):
@@ -50,6 +51,7 @@ class RangeReader(io.RawIOBase):
             blob = response.read(end-self.pos+1)
         if len(blob) != end - self.pos:
             raise RuntimeError("Range length mismatch")
+        self.digests.append([self.pos, end-1, hashlib.sha256(blob).hexdigest()])
         self.pos = end
         self.read_bytes += len(blob)
         return blob
