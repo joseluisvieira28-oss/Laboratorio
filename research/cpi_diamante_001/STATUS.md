@@ -103,3 +103,11 @@ A regra spot de entrada a T+5 requeria retorno positivo. Ambos os mercados falha
 
 - Resumo verificado: https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554981712/artifacts/16411440687
 - Dados brutos: https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554981712/artifacts/16411345810
+
+## CPI — liquidações, OI e funding na janela inicial
+
+No período T+0 a T+5, a captura independente registou 56 liquidações long e 18 short na Binance, e 92 long e 80 short na Bybit. Nos cinco minutos anteriores foram observadas 8 long e 4 short na Binance, e 1 long na Bybit. Contagens por linhas separadas por venue, de acordo com o timestamp da bolsa. O feed Binance é amostrado. A Bybit agrupa eventos em cada mensagem e o lado refere-se à posição liquidada. Nenhum payload idêntico foi repetido neste recorte. Uma comparação de cinco minutos adjacentes é descritiva e não é suficiente para H03.
+
+Em T+1, o OI observado caiu em BTC e ETH nas duas alternativas: Hyperliquid e Bybit. A T+5, o OI da Hyperliquid já ultrapassava a baseline nos dois ativos. Na Bybit, BTC continuava abaixo e ETH estava acima. A Hyperliquid publicou taxas de funding indicativas nos três cortes observados. O CVD com exclusão verificável de liquidações permanece indisponível.
+
+https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48558451631/artifacts/16410359450
