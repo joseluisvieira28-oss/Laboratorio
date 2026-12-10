@@ -1,0 +1,24 @@
+name: CPI DIAMANTE 001 - FOMC OI and flow evidence
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-fomc-flow.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh run download 48553625445 -n fomc-2026-12-09-utc -D fomc
+          python3 research/cpi_diamante_001/fomc_flow.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fomc-oi-flow-evidence
+          path: fomc-flow.json
+          retention-days: 14
