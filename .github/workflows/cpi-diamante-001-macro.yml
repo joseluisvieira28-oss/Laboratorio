@@ -1,0 +1,21 @@
+name: CPI DIAMANTE 001 - macro observations
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-macro.yml]
+permissions:
+  contents: read
+jobs:
+  macro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u research/cpi_diamante_001/observe_macro.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpi-fomc-macro-sources
+          path: macro/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,44 @@
+name: CPI DIAMANTE 001 - evidence and economic replay
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-analysis.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh run download 48553367000 -n cpi-early-checkpoint -D early
+          python3 research/cpi_diamante_001/analyze.py early early
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpi-early-verified-summary
+          path: cpi-summary.json
+          retention-days: 14
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 205
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          deadline=$(date -u -d '2026-12-10 16:30:00' +%s)
+          until gh run download 48553367000 -n cpi-raw-utc -D raw; do
+            test "$(date -u +%s)" -lt "$deadline"
+            sleep 45
+          done
+          python3 research/cpi_diamante_001/analyze.py raw final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpi-final-analysis
+          path: cpi-summary.json
+          retention-days: 14

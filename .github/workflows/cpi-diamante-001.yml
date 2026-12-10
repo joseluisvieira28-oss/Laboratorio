@@ -1,0 +1,68 @@
+name: CPI DIAMANTE 001 - public market recording
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001.yml]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start public read-only recording
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install websockets==15.0.1
+          mkdir -p capture/early
+          (python -u research/cpi_diamante_001/collect.py; echo $? > capture/exit-code) > capture/runner.log 2>&1 &
+          for i in {1..15}; do
+            if test -f capture/latest.json; then
+              python -c 'import json,pathlib,shutil; p=pathlib.Path("capture"); s=json.loads((p/"latest.json").read_text()); shutil.copyfile(p/s["latest_chunk"],p/"early"/s["latest_chunk"]); (p/"early"/"latest.json").write_text(json.dumps(s)); print(s)'
+              if python -c 'import json; s=json.load(open("capture/early/latest.json")); assert any(k in s["counts"] for k in ("binance_spot","binance_um_events","hyperliquid","bybit_linear","bybit_spot"))'; then break; fi
+            fi
+            if test -f capture/exit-code; then break; fi
+            sleep 5
+          done
+          cat capture/runner.log
+      - name: Publish early checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpi-early-checkpoint
+          path: capture/early/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Wait for final window
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f capture/runner.log
+          tail -n +1 -F capture/runner.log &
+          tail_pid=$!
+          trap 'kill "$tail_pid" 2>/dev/null || true' EXIT
+          until test -f capture/exit-code; do
+            if [ "$(date -u +%s)" -ge "$(date -u -d '2026-12-10 16:03:00' +%s)" ]; then break; fi
+            sleep 10
+          done
+          test -f capture/manifest.json
+          test "$(cat capture/exit-code)" = 0
+      - name: Publish immutable raw records and integrity manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpi-raw-utc
+          path: |
+            capture/*.ndjson.gz
+            capture/latest.json
+            capture/manifest.json
+            capture/runner.log
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

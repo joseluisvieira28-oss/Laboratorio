@@ -1,0 +1,35 @@
+name: CPI DIAMANTE 001 - redundant announcement window
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-announcement.yml]
+permissions:
+  contents: read
+jobs:
+  event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Record independently across the release
+        run: |
+          python -m pip install websockets==15.0.1
+          PYTHONPATH=research/cpi_diamante_001 python -u -c 'import asyncio, collect; collect.END = collect.EVENT + 380; asyncio.run(collect.main())'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-announcement-raw
+          path: capture/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Verify release window and first two horizons
+        run: python research/cpi_diamante_001/analyze.py capture final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-announcement-summary
+          path: cpi-summary.json
+          retention-days: 14

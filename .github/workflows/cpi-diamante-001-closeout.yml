@@ -1,0 +1,54 @@
+name: CPI DIAMANTE 001 - publish closeout
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-closeout.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  closeout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 225
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for immutable evidence
+        run: |
+          set -euo pipefail
+          deadline=$(date -u -d '2026-12-10 16:34:00' +%s)
+          fetch_until() {
+            until gh run download "$1" -n "$2" -D "$3"; do
+              if [ "$(date -u +%s)" -ge "$deadline" ]; then
+                printf 'Missing artifact %s for run %s\n' "$2" "$1"
+                return 0
+              fi
+              sleep 45
+            done
+          }
+          gh run download 48553625445 -n fomc-2026-12-09-utc -D final-fomc || true
+          fetch_until 48554004265 cpi-final-analysis final-analysis &
+          analysis=$!
+          fetch_until 48554276062 cpi-fomc-macro-sources final-macro &
+          macro=$!
+          wait "$analysis"
+          wait "$macro"
+      - run: python3 research/cpi_diamante_001/closeout.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpi-scientific-closeout
+          path: |
+            research/cpi_diamante_001/CLOSEOUT.md
+            research/cpi_diamante_001/closeout_evidence.json
+          retention-days: 14
+      - name: Persist closeout to the draft branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/cpi_diamante_001/CLOSEOUT.md research/cpi_diamante_001/closeout_evidence.json
+          git commit -m 'Publish the CPI evidence and execution closeout'
+          git fetch origin 'research/cpi-diamante-001-2026-12-10'
+          git rebase FETCH_HEAD
+          git push origin HEAD:refs/heads/research/cpi-diamante-001-2026-12-10
