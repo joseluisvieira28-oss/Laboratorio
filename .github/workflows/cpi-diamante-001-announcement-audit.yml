@@ -1,0 +1,24 @@
+name: CPI DIAMANTE 001 - first-window liquidation and OI audit
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-announcement-audit.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh run download 48554981712 -n independent-announcement-raw -D independent
+          python3 research/cpi_diamante_001/announcement_flow.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpi-announcement-flow
+          path: cpi-announcement-flow.json
+          retention-days: 14

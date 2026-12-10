@@ -87,3 +87,19 @@ Valores oficiais verificados no comunicado **USDL-26-1764** e no Quadro A do BLS
 
 A energia caiu 4,6% no mês e a gasolina caiu 8,6%. A componente habitação subiu 0,4% e a alimentação 0,5%. Os quatro dados agregados deram surpresa zero à precisão publicada. Esta observação não identifica o efeito causal da informação mais granular.
 https://www.bls.gov/news.release/cpi.nr0.htm
+
+## CPI — primeira reação verificada
+
+A segunda gravação atravessou o anúncio e terminou às 14:36:20 CET. Foram verificadas **4.216.289 mensagens de mercado**, entre 14:19:34 e 14:36:20 CET. Contagem de mensagens, não de trades únicos. Comparação com o último mid do livro recebido até 14:25 CET.
+
+| Mercado | T+1 | T+5 |
+|---|---:|---:|
+| BTC spot Binance | −0,707% | −0,921% |
+| ETH spot Binance | −0,753% | −0,699% |
+| BTC perp Binance | −0,727% | −0,922% |
+| ETH perp Binance | −0,766% | −0,705% |
+
+A regra spot de entrada a T+5 requeria retorno positivo. Ambos os mercados falharam esse gate nos dados independentes e os cenários de 100, 500 e 1.000 USDT ficaram sem entrada e sem PnL. Não foi aberta uma posição short. H01/H02 continuam dependentes do horizonte T+60. A gravação independente inclui 90 envelopes Binance forceOrder e 70 envelopes Bybit allLiquidation no total da janela. Um envelope pode ter mais de uma liquidação e a Binance amostra a sequência. Os pedidos Binance OI falharam 67 vezes em cada ativo. A fonte alternativa Hyperliquid entregou contexto e livro, mas não havia snapshot dentro da tolerância congelada nos pontos examinados. O livro Binance sustentou os quatro retornos acima.
+
+- Resumo verificado: https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554981712/artifacts/16411440687
+- Dados brutos: https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554981712/artifacts/16411345810
