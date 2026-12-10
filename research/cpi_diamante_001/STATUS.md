@@ -50,3 +50,12 @@ Veredito até ao fecho da janela: INCONCLUSIVO. A análise automática aguarda o
 
 - Análise automática: https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554004265
 - PR draft: https://github.com/joseluisvieira28-oss/Laboratorio/pull/422
+
+## Adenda pré-anúncio
+
+- Reuters, 10/12/2026 05:06:31 UTC, corroborada pela republicação datada das 00:09 EST em MarketScreener. A versão textual verificada antes do anúncio fixa as quatro rubricas. O download direto do runner devolveu 401 e Investing devolveu 403. https://ca.marketscreener.com/news/lower-gasoline-prices-likely-provided-some-relief-from-us-inflation-in-november-ce7850dbdf88f724
+- SMBC e o artigo secundário sobre Bloomberg deram HTTP 200 no runner, antes das 13:30 UTC. A metadata original do artigo secundário indica publicação 06:36:53 UTC e atualização 06:39:38 UTC. A pesquisa expõe uma hora de publicação diferente. Ambas antecedem o anúncio e ficam registadas no manifesto. A indicação Bloomberg permanece secundária.
+- [Recibos originais, datas de receção e hashes](https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48555349894/artifacts/16409991993).
+- FOMC: [5.040 observações de profundidade cumulativa por perp e verificação de fontes alternativas](https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554835578/artifacts/16408814778). O caminho diário do Hydromancer e os caminhos Binance testados para liquidações e funding devolveram HTTP 404. Book depth por bandas é informação descritiva.
+- [Segunda captura independente em torno do anúncio](https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554981712). [Fecho automático no PR](https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48554636184). 
+- Reusei do News Shock V0.2 os checksums Binance e a normalização temporal. O V0.3 continua fechado. A captura CPI recolhe consenso contemporâneo e valores BLS da primeira publicação de acordo com a lógica de proveniência do V0.3. O PR #413 separa liquidações market e backstop em fills históricos. Essa classificação depende da fonte e não foi presumida para os feeds públicos correntes.
