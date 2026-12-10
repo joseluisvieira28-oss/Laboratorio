@@ -1,0 +1,20 @@
+name: CPI DIAMANTE 001 - supplementary FOMC archives
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-fomc-supplement.yml]
+permissions:
+  contents: read
+jobs:
+  supplement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u research/cpi_diamante_001/recover_fomc_supplement.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fomc-depth-and-source-probes
+          path: extra/
+          if-no-files-found: error
+          retention-days: 14
