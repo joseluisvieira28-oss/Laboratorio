@@ -1,0 +1,26 @@
+name: CPI DIAMANTE 001 - original source receipts
+on:
+  push:
+    branches: [research/cpi-diamante-001-2026-12-10]
+    paths: [.github/workflows/cpi-diamante-001-sources.yml]
+permissions:
+  contents: read
+jobs:
+  receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u research/cpi_diamante_001/source_receipts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-receipt-manifest
+          path: originals/manifest.json
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: primary-official-source-snapshots
+          path: |
+            originals/bls_schedule.html
+            originals/fed*
+          retention-days: 14
