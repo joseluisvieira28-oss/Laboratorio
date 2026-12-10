@@ -86,12 +86,15 @@ def cell(rows, case, size, floor):
             pairs[baseline].append(float(np.mean([row[2]["primary"] - row[2][baseline] for row in active])))
         for _, _, _, details in active:
             capital_use.extend(details["primary"]["participation"])
+    paired_policies = {key: distribution([primary - comparator for primary, comparator
+                                          in zip(policies["primary"], policies[key])]) for key in BASELINES}
     stats = distribution(conditional)
     if conditional:
         stats["expectation_usdt"] = stats["expectation_bps"] * size / 10_000
     return {"measurable_clusters": len(groups), "measurable_events": sum(map(len, groups.values())),
             "traded_asset_events": executed_assets,
             "signal_trades": stats, "policies_including_cash": {k: distribution(v) for k, v in policies.items()},
+            "paired_policy_common_cohort": paired_policies,
             "paired_on_primary_events": {k: distribution(v) for k, v in pairs.items()},
             "by_month": {k: {"n": len(v), "mean_bps": float(np.mean(v))} for k, v in months.items()},
             "max_depth_participation": max(capital_use, default=None)}
@@ -135,11 +138,11 @@ def main():
         robust = all(v["signal_trades"].get("family_lower_bps", -1) > 0
                      and (v["signal_trades"]["without_top5_bps"] or 0) > 0
                      and len(v["by_month"]) >= 3
-                     and all(x.get("family_lower_bps", -1) > 0 for x in v["paired_on_primary_events"].values())
+                     and all(x.get("family_lower_bps", -1) > 0 for x in v["paired_policy_common_cohort"].values())
                      and (full["holdout"][f"60/15/{size}/30"]["signal_trades"].get("expectation_bps") or 0) > 0
                      for size, v in holdout.items())
         defeated = all(v["signal_trades"]["ci95_bps"][1] <= 0 or
-                       any(x.get("ci95_bps", [-1, 1])[1] <= 0 for key, x in v["paired_on_primary_events"].items() if key != "cash")
+                       any(x.get("ci95_bps", [-1, 1])[1] <= 0 for key, x in v["paired_policy_common_cohort"].items() if key != "cash")
                        for v in holdout.values())
         if robust:
             verdict = "GO ECONÓMICO"

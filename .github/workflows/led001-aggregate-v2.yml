@@ -1,0 +1,34 @@
+name: Liquidation exhaustion 001 paired policy closeout
+on:
+  push:
+    branches: [research/liquidation-exhaustion-diamante-001]
+    paths: [.github/workflows/led001-aggregate-v2.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPLAY_RUN: '48610040586'
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - name: Restore all available immutable replay shards
+        run: |
+          set -euo pipefail
+          for attempt in {1..135}; do
+            status=$(gh run view "$REPLAY_RUN" --json status --jq .status)
+            [[ "$status" == completed ]] && break
+            sleep 45
+          done
+          gh run download "$REPLAY_RUN" --pattern 'led001-shard-*' -D merged
+      - run: python3 research/liquidation_exhaustion_diamante_001/aggregate.py merged
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: led001-economic-evidence-final
+          path: aggregate/
+          retention-days: 21
