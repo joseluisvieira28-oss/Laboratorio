@@ -1,0 +1,24 @@
+name: Preserve economic replay and independent evidence
+on:
+  push:
+    branches: [research/liquidation-exhaustion-diamante-001]
+    paths: [.github/workflows/led001-preserve-results.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for attempt in {1..127}; do
+            status=$(gh run view 48610413888 --json status --jq .status)
+            [[ "$status" == completed ]] && break
+            sleep 45
+          done
+          python3 research/liquidation_exhaustion_diamante_001/preserve_results.py

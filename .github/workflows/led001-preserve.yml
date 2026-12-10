@@ -1,0 +1,17 @@
+name: Preserve liquidation study inputs
+on:
+  push:
+    branches: [research/liquidation-exhaustion-diamante-001]
+    paths: [.github/workflows/led001-preserve.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 research/liquidation_exhaustion_diamante_001/preserve.py
