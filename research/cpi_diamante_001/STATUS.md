@@ -64,3 +64,26 @@ Veredito até ao fecho da janela: INCONCLUSIVO. A análise automática aguarda o
 
 Entre a baseline e T+60, o OI dos perpétuos Binance caiu **0,832% em BTC** e **0,820% em ETH**. Em T+5, as variações foram −0,007% e +0,008%, respetivamente. O OI só é publicado a cada cinco minutos nesta fonte. Para T+1 a observação mais recente é a das 20:00 CET. No primeiro minuto, o saldo das compras menos vendas agressoras em perp foi −800,225 BTC e −14.423,432 ETH. A pressão vendedora é observável, mas a atribuição a liquidações exige labels de execução que faltam neste arquivo. Funding Hyperliquid observado em quatro eventos horários para cada ativo. O detalhe de volume, OI e funding está no artefacto.
 https://github.com/joseluisvieira28-oss/Laboratorio/actions/runs/48555726569/artifacts/16409572824
+
+Mercados tradicionais e expectativas de taxas
+
+A UOB confirma os fechos da sessão de 9 de dezembro: DXY 104,583 (−0,15%), Nasdaq Composite 24.063,38 (+0,16%) e Treasury 2Y 4,792% (−3,9 pb). São fechos de sessão; a série intradiária continua a ser verificada no workflow macro.
+https://www.uobgroup.com/assets/web-resources/research/pdf/MO_261210.pdf
+
+Reuters, publicado às 05:19:56 UTC de 10 de dezembro, reportou previsões de altas em janeiro e março de UBS e Barclays. O BBVA, em nota pós-Fed de 9 de dezembro, manteve o cenário de pico de 4,25–4,50% em janeiro. São previsões de instituições, com data anterior ao CPI.
+https://www.reuters.com/markets/us/barclays-sees-fed-hiking-rates-through-march-2027-after-hawkish-policy-meeting-2026-12-10/
+https://www.bbvaresearch.com/wp-content/uploads/2026/12/US_Post-Meeting_Fed_Watch_December_26_ENG.pdf
+
+## CPI publicado às 14:30 CET
+
+Valores oficiais verificados no comunicado **USDL-26-1764** e no Quadro A do BLS. Comparação com as quatro medianas Reuters congeladas antes do anúncio.
+
+| Rubrica | Oficial | Consenso | Surpresa |
+|---|---:|---:|---:|
+| CPI mensal, ajustado sazonalmente | −0,1% | −0,1% | 0,0 p.p. |
+| CPI anual, sem ajuste sazonal | +3,7% | +3,7% | 0,0 p.p. |
+| Core mensal, ajustado sazonalmente | +0,2% | +0,2% | 0,0 p.p. |
+| Core anual, sem ajuste sazonal | +2,9% | +2,9% | 0,0 p.p. |
+
+A energia caiu 4,6% no mês e a gasolina caiu 8,6%. A componente habitação subiu 0,4% e a alimentação 0,5%. Os quatro dados agregados deram surpresa zero à precisão publicada. Esta observação não identifica o efeito causal da informação mais granular.
+https://www.bls.gov/news.release/cpi.nr0.htm
