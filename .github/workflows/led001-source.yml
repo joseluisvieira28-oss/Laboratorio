@@ -1,0 +1,21 @@
+name: Liquidation exhaustion 001 schema and coverage
+on:
+  push:
+    branches: [research/liquidation-exhaustion-diamante-001]
+    paths: [.github/workflows/led001-source.yml]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyarrow==22.0.0
+      - run: python3 research/liquidation_exhaustion_diamante_001/source.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: led001-source-metadata
+          path: metadata/
+          retention-days: 14
